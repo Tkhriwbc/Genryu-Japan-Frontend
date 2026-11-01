@@ -1,0 +1,15 @@
+---
+import type { Article } from '../lib/content';
+import { articleUrl, categoryName, formatLabel } from '../lib/site';
+import Img from './Img.astro';
+interface Props { article: Article; image?: boolean; excerpt?: boolean }
+const { article: a, image = true, excerpt = false } = Astro.props;
+---
+<a class:list={['row', { noimg: !image }]} href={articleUrl(a)}>
+  {image && <Img image={a.image} />}
+  <div>
+    <span class="sm">{[categoryName(a.category), formatLabel(a.format)].filter(Boolean).join(' / ')}</span>
+    <h3>{a.title}</h3>
+    {excerpt && a.excerpt && <p>{a.excerpt}</p>}
+  </div>
+</a>

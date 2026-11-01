@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import { getArticles, inCategory, type Article } from '../../lib/content';
+import { CATEGORIES } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category, articles: inCategory(all, category.slug) },
+  }));
+}
+const { category: c, articles } = Astro.props as { category: (typeof CATEGORIES)[number]; articles: Article[] };
+// 主分類の記事を先に、副分類で入っている記事を後に
+const primary = articles.filter((a) => a.category === c.slug);
+const secondary = articles.filter((a) => a.category !== c.slug);
+---
+<Base title={c.name} description={c.description}>
+  <section class="section">
+    <div class="sec-hd"><span class="kicker">{c.ja}</span><h1>{c.name}</h1><p class="lead">{c.description}</p></div>
+    {primary.length > 0 ? <div class="rows">{primary.map((a) => <ArticleRow article={a} excerpt />)}</div> : <p class="muted">Nothing on this shelf yet.</p>}
+    {secondary.length > 0 && (
+      <>
+        <h2 class="sm also">Also touching on {c.name}</h2>
+        <div class="rows">{secondary.map((a) => <ArticleRow article={a} />)}</div>
+      </>
+    )}
+    <a class="more" href="/shelves">All shelves</a>
+  </section>
+</Base>
+
+<style>
+  .also { margin: 64px 0 12px; font-weight: 400; }
+</style>

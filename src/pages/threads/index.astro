@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getThreads } from '../../lib/content';
+import { articleUrl, threadUrl } from '../../lib/site';
+const threads = await getThreads();
+---
+<Base title="Threads" description="Lines of reading that connect articles across subjects — each one built around a single question.">
+  <section class="section">
+    <div class="sec-hd"><span class="kicker">スレッド</span><h1>Threads</h1><p class="lead">Lines of reading that cross subjects. Each one follows a single question.</p></div>
+    <div class="threads">
+      {threads.map((t, i) => (
+        <article class="thread">
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h2><a href={threadUrl(t.slug)}>{t.title}</a></h2>
+            {t.question && <p class="q">{t.question}</p>}
+            <ol>{t.articles.slice(0, 5).map((a) => <li><a href={articleUrl(a)}>{a.title}</a></li>)}</ol>
+            <p class="sm">{t.articles.length} {t.articles.length === 1 ? 'piece' : 'pieces'}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .threads { border-top: 1px solid var(--line); }
+  .thread { display: grid; grid-template-columns: 3.4em 1fr; gap: 12px; padding: 36px 0; border-bottom: 1px solid var(--line); }
+  .n { font-size: 32px; line-height: 1.1; color: var(--usu); }
+  h2 { margin: 0; font-weight: 400; font-style: italic; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; }
+  h2 a:hover { color: var(--usu); }
+  .q { margin: 8px 0 0; color: var(--usu); font-size: 18px; }
+  ol { margin: 18px 0 12px; padding-left: 1.2em; font-size: 18px; }
+  li + li { margin-top: 4px; }
+  li a:hover { color: var(--usu); }
+</style>

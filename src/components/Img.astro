@@ -1,0 +1,9 @@
+---
+/** 画像があれば表示、なければ仮置きのグレー面（ラベル付き） */
+import type { Image } from '../lib/content';
+interface Props { image?: Image | null; label?: string; class?: string; eager?: boolean }
+const { image, label = '', class: cls = '', eager = false } = Astro.props;
+---
+<div class:list={['ph', cls]} data-label={image ? undefined : label}>{image && (
+  <img src={image.url} alt={image.alt} width={image.width} height={image.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+)}</div>

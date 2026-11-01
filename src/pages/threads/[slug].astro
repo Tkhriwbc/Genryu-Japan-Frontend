@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { getThreads, type Thread } from '../../lib/content';
+import { articleUrl, categoryName, formatLabel } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return (await getThreads()).map((thread) => ({ params: { slug: thread.slug }, props: { thread } }));
+}
+const { thread: t } = Astro.props as { thread: Thread };
+---
+<Base title={t.title} description={t.question || t.description}>
+  <section class="section">
+    <div class="sec-hd">
+      <span class="sm">Thread · {t.articles.length} pieces</span>
+      <h1>{t.title}</h1>
+      {t.question && <p class="q">{t.question}</p>}
+      {t.description && <p class="lead">{t.description}</p>}
+    </div>
+    <ol class="list">
+      {t.articles.map((a, i) => (
+        <li>
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          <a href={articleUrl(a)} class="item">
+            <div>
+              <span class="sm">{[categoryName(a.category), formatLabel(a.format)].filter(Boolean).join(' / ')}</span>
+              <h2>{a.title}</h2>
+              {a.excerpt && <p>{a.excerpt}</p>}
+            </div>
+            <Img image={a.image} />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .q { margin: 14px 0 0; font-size: clamp(20px, 2.4vw, 26px); font-style: italic; max-width: 30em; }
+  .list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .list li { display: grid; grid-template-columns: 3.4em 1fr; gap: 12px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .n { font-size: 30px; line-height: 1.1; color: var(--usu); }
+  .item { display: grid; gap: 20px; }
+  .item h2 { margin: 6px 0 8px; font-weight: 400; font-size: clamp(26px, 3vw, 36px); line-height: 1.2; }
+  .item:hover h2 { color: var(--usu); }
+  .item p { margin: 0; color: var(--usu); font-size: 17px; max-width: 34em; }
+  .item :global(.ph) { aspect-ratio: 4 / 3; max-width: 260px; }
+  @media (min-width: 900px) { .item { grid-template-columns: 1fr 240px; align-items: center; gap: 4vw; } }
+</style>

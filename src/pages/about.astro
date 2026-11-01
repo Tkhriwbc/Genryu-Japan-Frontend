@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+const lenses = [
+  { word: 'Zen', ja: '禅', def: 'Underlying ideas, structures and ways of seeing.', ex: 'The sandō as a space built to change your state of mind on the way to a shrine.' },
+  { word: 'Gen', ja: '源', def: 'What survives, changes and flows through time.', ex: 'A shrine road that became a shopping street, and kept its name.' },
+  { word: 'Zine', ja: '誌', def: 'How Japan is reinterpreted in the present.', ex: 'Today’s Omotesando — luxury flagships, youth culture and architecture side by side.' },
+];
+const faq = [
+  ['What is Genryu Japan?', 'An independent, English-first magazine about Japanese culture, society and everyday life. We start where travel guides stop: with the ideas, histories and habits behind what you see.'],
+  ['How is it organized?', 'Seven shelves in the Index let you browse by subject. Threads connect pieces across subjects around a single question. Formats — Journal, Deep Dive, Notes, Field Notes, Essay, Objects — tell you how a piece reads.'],
+  ['How do you use AI?', 'We use AI tools for research support, translation drafts and close looking — for example, comparing vocabulary across languages. Every piece is planned, checked against sources and edited by a person.'],
+  ['Do you run ads?', 'No. Some Objects and Field Notes include affiliate links where a product or booking genuinely follows from the article. They are marked, and they never decide what we write about.'],
+  ['Which languages?', 'English first. Japanese editions of selected pieces will follow.'],
+];
+---
+<Base title="About" description="Genryu Japan is an English-first magazine about Japanese culture, society and everyday life — read from the source.">
+  <section class="section">
+    <div class="sec-hd"><span class="kicker">源流について</span><h1>About</h1></div>
+    <div class="intro">
+      <p class="catch ja">すべての流れには、源がある。</p>
+      <div class="txt">
+        <p><em>Genryū</em> means the source of a river. Temples, kimono and sushi are the river mouth of Japanese culture; upstream run quieter things — ways of seeing, of using the hands, of handling silence.</p>
+        <p>Genryu Japan travels upstream. It is easy to browse, but its pieces are connected in ways that are not ordinary, and the further you read, the closer you come to the people inside the culture — from history and cities, to everyday life, to one person’s view from within.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ruled">
+    <div class="sec-hd"><span class="kicker">三つのレンズ</span><h2>Zen / Gen / Zine</h2><p class="lead">Not sections, but three ways of looking that can live in a single piece. Take one street, Omotesando:</p></div>
+    <div class="lenses">
+      {lenses.map((l) => (
+        <div class="lens">
+          <span class="word">{l.word}<small class="ja">{l.ja}</small></span>
+          <p class="def">{l.def}</p>
+          <p class="ex">{l.ex}</p>
+        </div>
+      ))}
+    </div>
+    <span class="seal ja" aria-label="Genryu seal">源流</span>
+  </section>
+
+  <section class="section ruled" id="faq">
+    <div class="sec-hd"><span class="kicker">よくある質問</span><h2>FAQ</h2></div>
+    <div class="faq">
+      {faq.map(([q, a], i) => (
+        <details>
+          <summary><span class="q it">Q{i + 1}</span>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro { display: grid; gap: 40px; }
+  .catch { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; letter-spacing: 0.3em; line-height: 2; height: max-content; }
+  .txt p { margin: 0 0 1.2em; max-width: 32em; font-size: 20px; }
+  @media (min-width: 900px) { .intro { grid-template-columns: auto 1fr; gap: 6vw; } }
+  .lenses { display: grid; border-top: 1px solid var(--line); }
+  .lens { display: grid; gap: 10px; padding: 32px 0; border-bottom: 1px solid var(--line); }
+  .word { font-size: clamp(56px, 8vw, 100px); line-height: 0.9; }
+  .word small { font-size: 22px; letter-spacing: 0.2em; margin-left: 14px; vertical-align: middle; }
+  .def { margin: 0; font-style: italic; font-size: 20px; line-height: 1.45; }
+  .ex { margin: 0; font-size: 17px; color: var(--usu); }
+  @media (min-width: 900px) { .lenses { grid-template-columns: repeat(3, 1fr); gap: 4vw; border-top: 0; } .lens { border-top: 1px solid var(--line); border-bottom: 0; } }
+  .seal { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--shu); color: var(--shu); font-size: 13px; font-weight: 900; line-height: 1.1; writing-mode: vertical-rl; margin-top: 40px; }
+  .faq { border-top: 1px solid var(--line); max-width: 52rem; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative; font-size: 20px; line-height: 1.5; }
+  summary::-webkit-details-marker { display: none; }
+  summary .q { color: var(--usu); margin-right: 14px; }
+  summary::after { content: ''; position: absolute; right: 4px; top: 50%; width: 14px; height: 1px; background: var(--ink); }
+  summary::before { content: ''; position: absolute; right: 10.5px; top: calc(50% - 6.5px); width: 1px; height: 14px; background: var(--ink); transition: transform 0.3s; }
+  details[open] summary::before { transform: scaleY(0); }
+  details p { margin: 0; padding: 0 0 26px 2.4em; max-width: 40em; font-size: 18px; }
+</style>

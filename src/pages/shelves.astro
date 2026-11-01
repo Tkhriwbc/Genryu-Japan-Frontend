@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { getArticles, getThreads, inCategory } from '../lib/content';
+import { CATEGORIES, categoryUrl, threadUrl } from '../lib/site';
+const all = await getArticles();
+const threads = await getThreads();
+---
+<Base title="Index" description="Browse Genryu Japan by subject: places, everyday life, culture, language, food, arts and society.">
+  <section class="section">
+    <div class="sec-hd"><span class="kicker">棚から探す</span><h1>Index</h1><p class="lead">Seven shelves, kept deliberately few. For lines of reading that cross them, follow a thread.</p></div>
+    <nav class="cats" aria-label="Categories">
+      {CATEGORIES.map((c) => {
+        const n = inCategory(all, c.slug).length;
+        return <a href={categoryUrl(c.slug)}><span class="name">{c.name}</span><span class="sm">{c.description}{n > 0 ? ` · ${n}` : ''}</span></a>;
+      })}
+    </nav>
+    {threads.length > 0 && (
+      <div class="threads-list"><span class="sm">Threads —</span>{threads.map((t) => <a href={threadUrl(t.slug)}>{t.title}</a>)}</div>
+    )}
+  </section>
+</Base>

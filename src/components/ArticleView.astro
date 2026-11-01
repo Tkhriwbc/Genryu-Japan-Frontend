@@ -1,0 +1,167 @@
+---
+/**
+ * 記事詳細（Journal / Deep Dive / Notes / Essay / Field Notes / Objects 共通）
+ * - Thread に属していれば、連なりの中の現在地と前後を出す
+ * - 収益リンクは showCommerce() が許す時だけ、本文の後ろに控えめに
+ * - Newsletter は PUBLIC_NEWSLETTER_URL があれば出す
+ */
+import Base from '../layouts/Base.astro';
+import Img from './Img.astro';
+import ArticleRow from './ArticleRow.astro';
+import { parseMarkdown } from '../lib/markdownParser';
+import { type Article, getArticles, getThreads, related, showCommerce } from '../lib/content';
+import { SITE, articleUrl, categoryName, categoryUrl, formatDate, formatLabel, threadUrl } from '../lib/site';
+
+interface Props { article: Article }
+const { article: a } = Astro.props;
+
+const all = await getArticles();
+const thread = a.thread ? (await getThreads()).find((t) => t.slug === a.thread!.slug) : undefined;
+const pos = thread ? thread.articles.findIndex((x) => x.slug === a.slug) : -1;
+const prev = thread && pos > 0 ? thread.articles[pos - 1] : null;
+const next = thread && pos >= 0 && pos < thread.articles.length - 1 ? thread.articles[pos + 1] : null;
+const more = related(all, a, 3).filter((x) => !thread?.articles.some((t) => t.slug === x.slug));
+
+const html = parseMarkdown(a.content);
+const isEssay = a.format === 'essay';
+const newsletter = import.meta.env.PUBLIC_NEWSLETTER_URL;
+
+const canonical = Astro.site ? new URL(articleUrl(a), Astro.site).toString() : undefined;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.seoDescription || a.excerpt,
+  datePublished: a.publishedAt,
+  image: a.image?.url,
+  articleSection: categoryName(a.category) || undefined,
+  keywords: a.topics.join(', ') || undefined,
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: canonical,
+};
+---
+<Base title={a.seoTitle || a.title} description={a.seoDescription || a.excerpt} image={a.image?.url} type="article" schema={schema}>
+  <article class:list={['article', { essay: isEssay }]}>
+    <header class="a-hd">
+      <p class="sm">
+        {a.category && <a href={categoryUrl(a.category)}>{categoryName(a.category)}</a>}
+        <span> / {formatLabel(a.format)}</span>
+      </p>
+      <h1>{a.title}</h1>
+      {a.excerpt && <p class="dek">{a.excerpt}</p>}
+      <p class="sm">
+        <time datetime={a.publishedAt}>{formatDate(a.publishedAt)}</time>
+        {a.readingTime && <span> · {a.readingTime} min read</span>}
+      </p>
+    </header>
+
+    {a.image && <Img image={a.image} class="cover" eager />}
+
+    <div class:list={['body', { 'has-thread': thread }]}>
+      {thread && (
+        <aside class="in-thread" aria-label="Thread">
+          <span class="sm">Part {pos + 1} of {thread.articles.length} in</span>
+          <a class="t" href={threadUrl(thread.slug)}>{thread.title}</a>
+        </aside>
+      )}
+
+      <div class:list={['prose', { 'essay-body': isEssay }]} set:html={html} />
+
+      {showCommerce(a) && (
+        <aside class="commerce" aria-label="Further along">
+          <h2 class="sm">{a.commerce.type === 'travel' ? 'If you go' : 'If you want one'}</h2>
+          <ul>
+            {a.commerce.links.map((l) => (
+              <li>
+                <a href={l.url} rel="sponsored nofollow noopener" target="_blank">{l.label}</a>
+                {l.note && <span class="muted"> — {l.note}</span>}
+              </li>
+            ))}
+          </ul>
+          <p class="sm">Some of these are affiliate links. If you buy through them, Genryu may earn a small commission.</p>
+        </aside>
+      )}
+
+      {newsletter && (
+        <aside class="letter">
+          <p class="it">Letters from the source — new threads and essays, a few times a month.</p>
+          <a class="more" href={newsletter} target="_blank" rel="noopener">Subscribe</a>
+        </aside>
+      )}
+    </div>
+
+    {thread && (
+      <nav class="thread-nav" aria-label={`More in ${thread.title}`}>
+        <div class="sec-hd">
+          <span class="sm">Thread</span>
+          <h2><a href={threadUrl(thread.slug)}>{thread.title}</a></h2>
+          {thread.question && <p class="lead">{thread.question}</p>}
+        </div>
+        <ol>
+          {thread.articles.map((x, i) => (
+            <li aria-current={x.slug === a.slug ? 'page' : undefined}>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              {x.slug === a.slug ? <span>{x.title}</span> : <a href={articleUrl(x)}>{x.title}</a>}
+            </li>
+          ))}
+        </ol>
+        <div class="pn">
+          {prev ? <a href={articleUrl(prev)}><span class="sm">Previous</span>{prev.title}</a> : <span />}
+          {next && <a class="nx" href={articleUrl(next)}><span class="sm">Next</span>{next.title}</a>}
+        </div>
+      </nav>
+    )}
+
+    {more.length > 0 && (
+      <section class="related">
+        <h2 class="sm">Read on</h2>
+        <div class="rows">{more.map((x) => <ArticleRow article={x} excerpt />)}</div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .article { padding: clamp(48px, 8vw, 96px) var(--side) clamp(80px, 10vw, 120px); }
+  .a-hd { max-width: 52rem; margin: 0 auto 48px; }
+  .a-hd .sm a { border-bottom: 1px solid var(--line); }
+  .a-hd h1 { margin: 18px 0 18px; font-weight: 400; font-size: clamp(40px, 6.4vw, 76px); line-height: 1.04; letter-spacing: -0.01em; }
+  .a-hd .dek { margin: 0 0 22px; font-size: clamp(20px, 2.2vw, 24px); font-style: italic; color: var(--usu); max-width: 34em; }
+  :global(.cover) { max-width: 72rem; margin: 0 auto 56px; aspect-ratio: 16 / 9; }
+
+  .body { max-width: var(--read); margin: 0 auto; display: grid; gap: 40px; }
+  .body.has-thread { max-width: 52rem; }
+  @media (min-width: 1100px) {
+    .body.has-thread { grid-template-columns: 10rem minmax(0, var(--read)); column-gap: 4rem; max-width: 56rem; }
+    .body.has-thread > :not(.in-thread) { grid-column: 2; }
+    .in-thread { grid-row: 1 / span 1; position: sticky; top: 90px; align-self: start; }
+  }
+  .in-thread { display: grid; gap: 2px; border-top: 1px solid var(--ink); padding-top: 10px; }
+  .in-thread .t { font-style: italic; font-size: 18px; line-height: 1.3; }
+  .in-thread .t:hover { color: var(--usu); }
+
+  .commerce { border-top: 1px solid var(--line); padding-top: 20px; }
+  .commerce h2 { margin: 0 0 10px; font-weight: 400; }
+  .commerce ul { margin: 0 0 12px; padding: 0; list-style: none; }
+  .commerce li { padding: 6px 0; font-size: 17px; }
+  .commerce a { border-bottom: 1px solid var(--line); }
+  .letter { border: 1px solid var(--line); padding: 28px; }
+  .letter .it { margin: 0; font-size: 20px; }
+  .letter .more { margin-top: 16px; }
+
+  .thread-nav { max-width: 52rem; margin: clamp(80px, 10vw, 120px) auto 0; }
+  .thread-nav .sec-hd { margin-bottom: 28px; }
+  .thread-nav h2 a:hover { color: var(--usu); }
+  .thread-nav ol { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .thread-nav li { display: grid; grid-template-columns: 3em 1fr; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 19px; }
+  .thread-nav li[aria-current] { color: var(--usu); }
+  .thread-nav li a:hover { color: var(--usu); }
+  .thread-nav .n { color: var(--usu); font-size: 15px; padding-top: 3px; }
+  .pn { display: flex; justify-content: space-between; gap: 24px; margin-top: 32px; }
+  .pn a { display: grid; gap: 2px; max-width: 45%; font-size: 19px; line-height: 1.3; }
+  .pn a:hover { color: var(--usu); }
+  .pn .nx { text-align: right; margin-left: auto; }
+
+  .related { max-width: 52rem; margin: clamp(80px, 10vw, 120px) auto 0; }
+  .related h2 { margin: 0 0 16px; font-weight: 400; }
+</style>

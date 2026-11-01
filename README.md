@@ -1,43 +1,50 @@
-# Astro Starter Kit: Minimal
+# Genryu Japan — Frontend
 
-```sh
-npm create astro@latest -- --template minimal
+Astro（静的生成）＋ Strapi v5（Railway）＋ Cloudflare Pages。
+情報設計方針 v1.1・マネタイズ方針（広告なし・英語優先）に沿った構成です。
+
+## URL
+
+| ページ | URL |
+|---|---|
+| トップ | `/` |
+| 記事（Journal / Deep Dive / Notes / Essay） | `/articles/<slug>` ・一覧 `/articles` |
+| Field Notes | `/field-notes/<slug>` ・一覧 `/field-notes` |
+| Objects | `/objects/<slug>` ・一覧 `/objects` |
+| Thread | `/threads/<slug>` ・一覧 `/threads` |
+| Category（棚） | `/index/<category>` ・一覧 `/shelves` |
+| About（Zen / Gen / Zine・FAQ） | `/about` |
+
+- `/index` 単体は `/`（トップの index.html）と衝突するため、棚の一覧は `/shelves` に置いています
+- 旧URL（`/en/...`）は `public/_redirects` で新URLへ転送します
+- Layer は画面に出さず、トップの並び（文化 → 社会 → 個人 → 内面）と収益リンクの出し分けにだけ使います
+
+## 環境変数（Cloudflare Pages）
+
+| 変数 | 必須 | 内容 |
+|---|---|---|
+| `PUBLIC_STRAPI_URL` | ✓ | 例 `https://genryu-japan-cms-production.up.railway.app` |
+| `STRAPI_TOKEN` | | Public 権限で読めない場合の読み取り専用トークン（ビルド時のみ） |
+| `SITE_URL` | | canonical / sitemap 用。既定は pages.dev。独自ドメイン取得後に変更 |
+| `PUBLIC_NEWSLETTER_URL` | | 設定すると記事末尾に購読リンクを表示 |
+| `ALLOW_EMPTY_CONTENT` | | `true` で Strapi なしのデザイン確認ビルド（本番では使わない） |
+
+Strapi の取得に失敗した場合、ビルドはエラーで止まります（記事が抜けたまま公開されないため）。
+
+## 画像・動画（ヒーロー）
+
+- `public/images/hero/{dawn|day|dusk|night}-{1|2|3}.jpg` — 時間帯ごとに3枚。無い枠はグレーの仮置き
+- `public/video/hero.mp4`（任意で `hero.webm`）— 背景に薄く流れる動画。5〜10秒ループ、2〜4MB 目安
+- 鳥獣戯画・浮世絵などは、各館のパブリックドメイン／オープンアクセス画像を使い、出典を記録しておく
+
+## 開発
+
+```bash
+npm install
+PUBLIC_STRAPI_URL=https://... npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Strapi → 自動再ビルド
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Cloudflare Pages の Settings → Builds → Deploy hooks でフックURLを作り、
+Strapi 管理画面の Settings → Webhooks に登録（Entry publish / unpublish / update）。

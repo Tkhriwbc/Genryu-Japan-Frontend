@@ -1,0 +1,151 @@
+/* =====================================================================
+   Genryu Japan — global styles
+   静かな表層：余白・罫線・書体だけで組む。グラデーション、影、
+   カードの浮き上がりなど「目立つホバー」は使わない。
+   ===================================================================== */
+
+:root {
+  --paper: #fcfcfa;
+  --ink: #22201e;
+  --usu: #6f6c66;          /* 薄墨：補足テキスト */
+  --line: #dad8d3;
+  --ph: #ecebe7;           /* 画像の仮置き */
+  --ph-ink: #a9a6a0;
+  --shu: #b4432a;          /* 朱：落款のみ */
+
+  --mincho: 'Genryu Mincho', 'Zen Old Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --latin: 'EB Garamond', 'Genryu Mincho', 'Times New Roman', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Yu Gothic', sans-serif;
+
+  --side: clamp(20px, 5vw, 72px);
+  --read: 38rem;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #1d1c1a; --ink: #e9e6e0; --usu: #9c988f; --line: #3a3835;
+    --ph: #2a2926; --ph-ink: #6e6a64; --shu: #d2654a;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #1d1c1a; --ink: #e9e6e0; --usu: #9c988f; --line: #3a3835;
+  --ph: #2a2926; --ph-ink: #6e6a64; --shu: #d2654a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--latin);
+  font-size: 18px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img, video { max-width: 100%; display: block; }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+.skip { position: absolute; left: -999px; top: 8px; }
+.skip:focus { left: 8px; z-index: 50; background: var(--paper); padding: 4px 8px; }
+
+/* ---- type helpers ---- */
+.ja { font-family: var(--mincho); }
+.it { font-style: italic; }
+.sm {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--usu);
+  line-height: 1.6;
+}
+.muted { color: var(--usu); }
+
+/* ---- image / placeholder ---- */
+.ph { position: relative; background: var(--ph); overflow: hidden; }
+.ph img { width: 100%; height: 100%; object-fit: cover; }
+.ph[data-label]:empty::after {
+  content: attr(data-label);
+  position: absolute; left: 12px; bottom: 10px;
+  font-family: var(--sans); font-size: 11px; letter-spacing: 0.06em;
+  color: var(--ph-ink); line-height: 1.5;
+}
+
+/* ---- section rhythm ---- */
+.section { padding: clamp(80px, 12vw, 150px) var(--side); }
+.section + .section.ruled, .ruled { border-top: 1px solid var(--line); }
+.sec-hd { display: grid; gap: 2px; margin-bottom: clamp(36px, 5vw, 64px); }
+.sec-hd .kicker { font-family: var(--mincho); font-size: 14px; letter-spacing: 0.2em; }
+.sec-hd h2, .sec-hd h1 {
+  margin: 0; font-weight: 400; font-style: italic;
+  font-size: clamp(38px, 6vw, 68px); line-height: 1.05;
+}
+.sec-hd .lead { margin: 12px 0 0; color: var(--usu); font-size: 17px; max-width: 34em; }
+.more {
+  display: inline-block; margin-top: 44px;
+  font-size: 17px; border-bottom: 1px solid var(--ink); padding-bottom: 1px;
+}
+.more:hover { color: var(--usu); border-color: var(--usu); }
+
+/* ---- card ---- */
+.grid-3 { display: grid; gap: 56px 4vw; grid-template-columns: 1fr; }
+@media (min-width: 700px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.card .ph { aspect-ratio: 4 / 3; }
+.card .meta { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.card .meta b { font-weight: 400; font-size: 15px; letter-spacing: 0.02em; }
+.card h3 { margin: 6px 0 6px; font-weight: 400; font-size: 24px; line-height: 1.25; }
+.card h3 a:hover { color: var(--usu); }
+.card p { margin: 0; font-size: 16px; color: var(--usu); line-height: 1.6; }
+.card .thread { margin-top: 12px; font-style: italic; font-size: 15px; color: var(--usu); }
+.card .thread a { color: var(--ink); border-bottom: 1px solid var(--line); }
+
+/* ---- list row ---- */
+.rows { display: grid; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 96px 1fr; gap: 18px;
+  padding: 22px 0; border-bottom: 1px solid var(--line); align-items: center;
+}
+.row .ph { aspect-ratio: 1; }
+.row h3 { margin: 4px 0 0; font-weight: 400; font-size: 21px; line-height: 1.3; }
+.row:hover h3 { color: var(--usu); }
+.row p { margin: 4px 0 0; font-size: 15px; color: var(--usu); line-height: 1.55; }
+@media (min-width: 900px) { .row { grid-template-columns: 128px 1fr; } }
+.row.noimg { grid-template-columns: 1fr; }
+
+/* ---- prose（記事本文） ---- */
+.prose { max-width: var(--read); font-size: 19px; line-height: 1.75; }
+.prose > * { margin: 0; }
+.prose > * + * { margin-top: 1.1em; }
+.prose > h2 + *, .prose > h3 + * { margin-top: 0.6em; }
+.prose strong { font-weight: 600; }
+.prose > h2 { margin-top: 2.2em; font-weight: 400; font-size: 30px; line-height: 1.2; }
+.prose > h3 { margin-top: 1.8em; font-weight: 400; font-style: italic; font-size: 23px; }
+.prose a { border-bottom: 1px solid var(--line); }
+.prose a:hover { border-color: var(--ink); }
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li + li { margin-top: 0.4em; }
+.prose blockquote { margin-left: 0; padding-left: 1.2em; border-left: 1px solid var(--ink); font-style: italic; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 3em 0 1.5em; }
+.prose hr ~ p, .prose hr ~ ul { font-size: 15px; color: var(--usu); }
+.prose hr ~ p strong { font-weight: 400; font-style: italic; color: var(--ink); }
+.prose img { margin: 2em 0; }
+.prose code { font-size: 0.9em; }
+
+/* ---- index（カテゴリとスレッドの棚） ---- */
+.cats { display: grid; border-top: 1px solid var(--line); }
+.cats a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.cats .name { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.2; }
+.cats a:hover .name { color: var(--usu); }
+.cats .sm { text-align: right; max-width: 22em; }
+@media (min-width: 900px) { .cats { grid-template-columns: repeat(2, 1fr); column-gap: 5vw; } }
+.threads-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 26px; margin-top: 40px; font-style: italic; font-size: 20px; }
+.threads-list a { border-bottom: 1px solid var(--line); }
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

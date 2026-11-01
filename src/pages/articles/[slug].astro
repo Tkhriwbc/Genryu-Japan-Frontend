@@ -1,0 +1,14 @@
+---
+import ArticleView from '../../components/ArticleView.astro';
+import { getArticles, type Article } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const formats: Article['format'][] = ['journal','deep-dive','notes','essay'];
+  return (await getArticles())
+    .filter((a) => formats.includes(a.format))
+    .map((article) => ({ params: { slug: article.slug }, props: { article } }));
+}
+
+const { article } = Astro.props;
+---
+<ArticleView article={article} />

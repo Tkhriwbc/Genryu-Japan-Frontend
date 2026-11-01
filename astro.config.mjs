@@ -1,19 +1,12 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-export default defineConfig({
-  // 🌍 i18n 設定
-  i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'ja', 'es', 'fr', 'th', 'id', 'zh', 'de'],
-    routing: {
-      // デフォルト言語には /en を付けない
-      prefixDefaultLocale: false,
-    },
-  },
+// 本番ドメイン取得後は SITE_URL を https://genryu-japan.com に
+const site = process.env.SITE_URL ?? 'https://genryu-japan-frontend.pages.dev';
 
-  // sitemap は i18n と同じ階層
-  integrations: [
-    sitemap(),
-  ],
+export default defineConfig({
+  site,
+  trailingSlash: 'ignore',
+  build: { format: 'directory' },
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/404/') })],
 });
