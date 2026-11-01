@@ -20,7 +20,5 @@
   font-display: swap;
 }
 
-.essay .ja,
-.essay-body {
-  font-family: 'Genryu Mincho Essay', var(--mincho);
-}
+/* 注意：Genryu Mincho は460字のサブセット。足りない字は別書体で描かれ1文の中で書体が混ざるため、
+   現在はどこにも割り当てていない。和文エッセイ公開時に、収録字を増やしてから使う */

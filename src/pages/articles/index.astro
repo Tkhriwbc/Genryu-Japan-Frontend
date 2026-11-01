@@ -9,7 +9,7 @@ const present = FORMATS.filter((f) => all.some((a) => a.format === f.key));
 ---
 <Base title="Journal" description="Every article on Genryu Japan — journal pieces, deep dives, notes, field notes, essays and objects.">
   <section class="section">
-    <div class="sec-hd"><span class="kicker">記事</span><h1>Journal</h1><p class="lead">Everything we have published, newest first.</p></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">記事</span><h1>Journal</h1><p class="lead">Everything we have published, newest first.</p></div>
     {present.length > 1 && (
       <div class="filter" role="group" aria-label="Filter by format">
         <button type="button" aria-pressed="true" data-f="">All</button>

@@ -6,7 +6,7 @@ const notes = byFormat(await getArticles(), 'field-notes');
 ---
 <Base title="Field Notes" description="Walks, visits and close observation — Japan seen on foot.">
   <section class="section">
-    <div class="sec-hd"><span class="kicker">歩いて、見たもの</span><h1>Field Notes</h1><p class="lead">Walks, visits and close observation — Japan seen on foot.</p></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">歩いて、見たもの</span><h1>Field Notes</h1><p class="lead">Walks, visits and close observation — Japan seen on foot.</p></div>
     <div class="grid-3">{notes.map((a) => <ArticleCard article={a} />)}</div>
     {notes.length === 0 && <p class="muted">The first walks are being written up.</p>}
   </section>

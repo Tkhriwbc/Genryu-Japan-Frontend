@@ -22,7 +22,10 @@ const reading = all.filter((a) => a.format !== 'essay');
 // Editor's Pick：editorialPick を最大6。3本未満なら Layer 1 の読み物で補う
 const readable = reading.filter((a) => ['journal', 'notes', 'deep-dive'].includes(a.format));
 const picked = readable.filter((a) => a.editorialPick).slice(0, 6);
-const picks = picked.length >= 3 ? picked : [...picked, ...readable.filter((a) => !a.editorialPick && a.layer === 1)].slice(0, 3);
+// 3列で端数が出ないよう 3 か 6 本に揃える（足りない分は Layer 1 の読み物で補う）
+const target = picked.length > 3 ? 6 : 3;
+const filled = [...picked, ...readable.filter((a) => !a.editorialPick && a.layer === 1)].slice(0, target);
+const picks = filled.slice(0, Math.max(3, Math.floor(filled.length / 3) * 3));
 const used = new Set(picks.map((a) => a.slug));
 
 // Deep Dive：featured な Deep Dive を優先
@@ -41,10 +44,23 @@ const objects = byFormat(all, 'objects').slice(0, 4);
 <Base>
   <Hero />
 
+  <nav class="side-index" aria-label="On this page">
+    {[
+      ['#pick', 'Editor’s Pick', picks.length > 0],
+      ['#concept', 'Concept', true],
+      ['#journal', 'Journal', Boolean(current || journal.length)],
+      ['#deep', 'Deep Dive', Boolean(deep)],
+      ['#field', 'Field Notes', fieldNotes.length > 0],
+      ['#essay', 'From the Editor', essays.length > 0],
+      ['#objects', 'Objects', objects.length > 0],
+      ['#index', 'Index', true],
+    ].filter(([, , on]) => on).map(([href, label]) => <a href={href as string}>{label}</a>)}
+  </nav>
+
   {picks.length > 0 && (
     <section class="section" id="pick">
       <div class="sec-hd">
-        <span class="kicker">今号の源流</span>
+        <span lang="ja" class="kicker">今号の源流</span>
         <h2>Editor’s Pick</h2>
         <p class="lead">What we most want you to read this season.</p>
       </div>
@@ -53,9 +69,9 @@ const objects = byFormat(all, 'objects').slice(0, 4);
   )}
 
   <section class="section ruled concept" id="concept">
-    <p class="catch ja">すべての流れには、源がある。</p>
+    <p lang="ja" class="catch ja">すべての流れには、源がある。</p>
     <div>
-      <div class="sec-hd" style="margin-bottom:28px"><span class="kicker">源流とは</span><h2>Concept</h2></div>
+      <div class="sec-hd" style="margin-bottom:28px"><span lang="ja" class="kicker">源流とは</span><h2>Concept</h2></div>
       <h3>Where Culture<br />Finds Its Source.</h3>
       <p>Temples, kimono and sushi are the river mouth of Japanese culture. Upstream run quieter things: ways of seeing, ways of using the hands, ways of handling silence.</p>
       <p>Genryu is a magazine that travels upstream. Easy to browse — but connected in ways that are not ordinary, and the further you read, the closer you come to the people inside the culture.</p>
@@ -71,14 +87,14 @@ const objects = byFormat(all, 'objects').slice(0, 4);
       <div class="ph" data-label="Sumi ink"></div>
     </div>
     <div>
-      <p class="big ja">ひと筆の線にも、<br />千年分の<br />流れがある。</p>
+      <p lang="ja" class="big ja">ひと筆の線にも、<br />千年分の<br />流れがある。</p>
       <p class="it muted">Every brushstroke carries<br />a thousand years of flow.</p>
     </div>
   </section>
 
   {(current || journal.length > 0) && (
     <section class="section ruled" id="journal">
-      <div class="sec-hd"><span class="kicker">記事とスレッド</span><h2>Journal</h2></div>
+      <div class="sec-hd"><span lang="ja" class="kicker">記事とスレッド</span><h2>Journal</h2></div>
       <div class="current">
         {current && (
           <div class="thread-box">
@@ -113,7 +129,7 @@ const objects = byFormat(all, 'objects').slice(0, 4);
 
   {fieldNotes.length > 0 && (
     <section class="section" id="field">
-      <div class="sec-hd"><span class="kicker">歩いて、見たもの</span><h2>Field Notes</h2></div>
+      <div class="sec-hd"><span lang="ja" class="kicker">歩いて、見たもの</span><h2>Field Notes</h2></div>
       <div class="notes-row">
         {fieldNotes.map((a) => (
           <a class="note" href={articleUrl(a)}>
@@ -128,9 +144,9 @@ const objects = byFormat(all, 'objects').slice(0, 4);
 
   {essays.length > 0 && (
     <section class="section ruled essay" id="essay">
-      <div class="sec-hd"><span class="kicker">編集人より</span><h2>From the Editor</h2></div>
+      <div class="sec-hd"><span lang="ja" class="kicker">編集人より</span><h2>From the Editor</h2></div>
       <div class="essay-wrap">
-        <p class="quote ja">ひとりの目から、<br />日本を見る。</p>
+        <p lang="ja" class="quote ja">ひとりの目から、<br />日本を見る。</p>
         <div>
           {essays.map((a) => (
             <article class="e-item">
@@ -146,7 +162,7 @@ const objects = byFormat(all, 'objects').slice(0, 4);
 
   {objects.length > 0 && (
     <section class="section ruled" id="objects">
-      <div class="sec-hd"><span class="kicker">手元に置く日本</span><h2>Objects</h2><p class="lead">Things worth reading closely.</p></div>
+      <div class="sec-hd"><span lang="ja" class="kicker">手元に置く日本</span><h2>Objects</h2><p class="lead">Things worth reading closely.</p></div>
       <div class="objects">
         {objects.map((a) => (
           <a class="obj" href={articleUrl(a)}>
@@ -161,12 +177,12 @@ const objects = byFormat(all, 'objects').slice(0, 4);
   )}
 
   <section class="section interlude">
-    <p class="ja">表は静かに、<br />奥は深く。</p>
+    <p lang="ja" class="ja">表は静かに、<br />奥は深く。</p>
     <p class="it muted">Quiet on the surface. Deep at the source.</p>
   </section>
 
   <section class="section ruled" id="index">
-    <div class="sec-hd"><span class="kicker">棚から探す</span><h2>Index</h2></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">棚から探す</span><h2>Index</h2></div>
     <nav class="cats" aria-label="Categories">
       {CATEGORIES.map((c) => (
         <a href={categoryUrl(c.slug)}><span class="name">{c.name}</span><span class="sm">{c.description}</span></a>
@@ -181,12 +197,30 @@ const objects = byFormat(all, 'objects').slice(0, 4);
   </section>
 </Base>
 
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.side-index a')];
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.hash === `#${e.target.id}`));
+    }),
+    { rootMargin: '-45% 0px -50% 0px' }
+  );
+  links.forEach((l) => { const t = document.querySelector(l.hash); if (t) io.observe(t); });
+</script>
+
 <style>
+  .side-index { display: none; }
+  @media (min-width: 1280px) {
+    .side-index { display: block; position: fixed; left: 24px; top: 50%; transform: translateY(-50%); z-index: 10; font-size: 13px; line-height: 2.2; }
+    .side-index a { display: block; color: var(--usu); }
+    .side-index a:global(.on) { color: var(--ink); }
+    .side-index a:global(.on)::before { content: ''; display: inline-block; width: 14px; height: 1px; background: var(--ink); vertical-align: middle; margin-right: 8px; }
+  }
   .concept { display: grid; gap: 48px; }
   .concept > .ph { aspect-ratio: 3 / 4; max-width: 520px; }
   .concept h3 { margin: 0 0 24px; font-weight: 400; font-size: clamp(32px, 4.6vw, 54px); line-height: 1.12; }
   .concept p { margin: 0 0 1.2em; max-width: 30em; font-size: 19px; }
-  .concept .catch { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; letter-spacing: 0.3em; line-height: 2; height: max-content; }
+  .concept .catch { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: 0.3em; line-height: 2; height: max-content; }
   @media (min-width: 960px) { .concept { grid-template-columns: auto 1fr 1fr; align-items: start; gap: 5vw; } }
 
   .statement { display: grid; gap: 40px; }
@@ -194,7 +228,7 @@ const objects = byFormat(all, 'objects').slice(0, 4);
   .statement .imgs .ph { aspect-ratio: 3 / 4; }
   .statement .imgs .ph:nth-child(2) { margin-top: 20%; }
   .statement .imgs .ph:nth-child(3) { margin-top: 8%; }
-  .statement .big { margin: 0 0 20px; font-size: clamp(24px, 3.4vw, 40px); font-weight: 900; line-height: 1.9; letter-spacing: 0.12em; }
+  .statement .big { margin: 0 0 20px; font-size: clamp(24px, 3.4vw, 40px); font-weight: 600; line-height: 1.9; letter-spacing: 0.12em; }
   .statement .it { margin: 0; font-size: clamp(18px, 2vw, 23px); }
   @media (min-width: 900px) { .statement { grid-template-columns: 1fr 1fr; align-items: center; gap: 6vw; } }
 
@@ -226,7 +260,7 @@ const objects = byFormat(all, 'objects').slice(0, 4);
 
   .essay-wrap { display: grid; gap: 48px; }
   @media (min-width: 960px) { .essay-wrap { grid-template-columns: auto minmax(0, 40em); gap: 8vw; } }
-  .essay .quote { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; letter-spacing: 0.3em; line-height: 2.1; height: max-content; }
+  .essay .quote { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: 0.3em; line-height: 2.1; height: max-content; }
   .e-item { border-top: 1px solid var(--line); padding: 28px 0; }
   .e-item h3 { margin: 6px 0 12px; font-weight: 400; font-size: clamp(28px, 3vw, 38px); line-height: 1.2; }
   .e-item p { margin: 0; font-size: 18px; }
@@ -239,7 +273,7 @@ const objects = byFormat(all, 'objects').slice(0, 4);
   .obj p { margin: 0; font-size: 15px; color: var(--usu); line-height: 1.55; }
 
   .interlude { text-align: center; padding-block: clamp(120px, 18vw, 220px); }
-  .interlude .ja { margin: 0; font-size: clamp(24px, 3.2vw, 38px); font-weight: 900; letter-spacing: 0.3em; line-height: 2; }
+  .interlude .ja { margin: 0; font-size: clamp(24px, 3.2vw, 38px); font-weight: 600; letter-spacing: 0.3em; line-height: 2; }
   .interlude .it { margin: 14px 0 0; font-size: clamp(18px, 2vw, 23px); }
 
 </style>

@@ -3,6 +3,12 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import { SITE } from '../lib/site';
+import '@fontsource/eb-garamond/400.css';
+import '@fontsource/eb-garamond/400-italic.css';
+import '@fontsource/eb-garamond/600.css';
+import '@fontsource/zen-old-mincho/400.css';
+import '@fontsource/zen-old-mincho/600.css';
+import '@fontsource/zen-old-mincho/900.css';
 import '../styles/fonts.css';
 import '../styles/global.css';
 
@@ -40,13 +46,6 @@ const ogImage = image;
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link rel="preload" href="/fonts/GenryuMincho-Core.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Zen+Old+Mincho:wght@400;900&display=swap"
-    />
     {schema && <SchemaOrg schema={schema} />}
   </head>
   <body>

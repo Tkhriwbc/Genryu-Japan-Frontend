@@ -13,14 +13,18 @@
   --ph-ink: #a9a6a0;
   --shu: #b4432a;          /* 朱：落款のみ */
 
-  --mincho: 'Genryu Mincho', 'Zen Old Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --latin: 'EB Garamond', 'Genryu Mincho', 'Times New Roman', serif;
+  /* 和文の見出し・コピーは Zen Old Mincho（モックと同じ）。Genryu Mincho は460字のサブセットで
+     「源」「流」などが無く、混在すると1文の中で書体が変わってしまうため、ここでは使わない */
+  --mincho: 'Zen Old Mincho', 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --latin: 'EB Garamond', 'Zen Old Mincho', 'Times New Roman', serif;
   --sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Hiragino Sans', 'Yu Gothic', sans-serif;
 
   --side: clamp(20px, 5vw, 72px);
   --read: 38rem;
   color-scheme: light dark;
 }
+/* 広い画面ではトップのサイド目次ぶん余白を取る */
+@media (min-width: 1280px) { :root { --side: clamp(150px, 11vw, 200px); } }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {

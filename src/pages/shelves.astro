@@ -7,7 +7,7 @@ const threads = await getThreads();
 ---
 <Base title="Index" description="Browse Genryu Japan by subject: places, everyday life, culture, language, food, arts and society.">
   <section class="section">
-    <div class="sec-hd"><span class="kicker">棚から探す</span><h1>Index</h1><p class="lead">Seven shelves, kept deliberately few. For lines of reading that cross them, follow a thread.</p></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">棚から探す</span><h1>Index</h1><p class="lead">Seven shelves, kept deliberately few. For lines of reading that cross them, follow a thread.</p></div>
     <nav class="cats" aria-label="Categories">
       {CATEGORIES.map((c) => {
         const n = inCategory(all, c.slug).length;

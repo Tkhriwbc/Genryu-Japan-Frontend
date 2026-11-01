@@ -15,9 +15,9 @@ const faq = [
 ---
 <Base title="About" description="Genryu Japan is an English-first magazine about Japanese culture, society and everyday life — read from the source.">
   <section class="section">
-    <div class="sec-hd"><span class="kicker">源流について</span><h1>About</h1></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">源流について</span><h1>About</h1></div>
     <div class="intro">
-      <p class="catch ja">すべての流れには、源がある。</p>
+      <p lang="ja" class="catch ja">すべての流れには、源がある。</p>
       <div class="txt">
         <p><em>Genryū</em> means the source of a river. Temples, kimono and sushi are the river mouth of Japanese culture; upstream run quieter things — ways of seeing, of using the hands, of handling silence.</p>
         <p>Genryu Japan travels upstream. It is easy to browse, but its pieces are connected in ways that are not ordinary, and the further you read, the closer you come to the people inside the culture — from history and cities, to everyday life, to one person’s view from within.</p>
@@ -26,21 +26,21 @@ const faq = [
   </section>
 
   <section class="section ruled">
-    <div class="sec-hd"><span class="kicker">三つのレンズ</span><h2>Zen / Gen / Zine</h2><p class="lead">Not sections, but three ways of looking that can live in a single piece. Take one street, Omotesando:</p></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">三つのレンズ</span><h2>Zen / Gen / Zine</h2><p class="lead">Not sections, but three ways of looking that can live in a single piece. Take one street, Omotesando:</p></div>
     <div class="lenses">
       {lenses.map((l) => (
         <div class="lens">
-          <span class="word">{l.word}<small class="ja">{l.ja}</small></span>
+          <span class="word">{l.word}<small lang="ja" class="ja">{l.ja}</small></span>
           <p class="def">{l.def}</p>
           <p class="ex">{l.ex}</p>
         </div>
       ))}
     </div>
-    <span class="seal ja" aria-label="Genryu seal">源流</span>
+    <span lang="ja" class="seal ja" aria-label="Genryu seal">源流</span>
   </section>
 
   <section class="section ruled" id="faq">
-    <div class="sec-hd"><span class="kicker">よくある質問</span><h2>FAQ</h2></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">よくある質問</span><h2>FAQ</h2></div>
     <div class="faq">
       {faq.map(([q, a], i) => (
         <details>
@@ -54,7 +54,7 @@ const faq = [
 
 <style>
   .intro { display: grid; gap: 40px; }
-  .catch { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 900; letter-spacing: 0.3em; line-height: 2; height: max-content; }
+  .catch { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: 0.3em; line-height: 2; height: max-content; }
   .txt p { margin: 0 0 1.2em; max-width: 32em; font-size: 20px; }
   @media (min-width: 900px) { .intro { grid-template-columns: auto 1fr; gap: 6vw; } }
   .lenses { display: grid; border-top: 1px solid var(--line); }

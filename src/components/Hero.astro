@@ -55,7 +55,7 @@ const video = { mp4: has('video/hero.mp4'), webm: has('video/hero.webm') };
     </svg>
   </div>
 
-  <p class="tate ja">流れの、はじまりへ。</p>
+  <p lang="ja" class="tate ja">流れの、はじまりへ。</p>
 
   <div class="copy">
     <h1>The Origin<em>of Flow.</em></h1>
@@ -135,8 +135,10 @@ const video = { mp4: has('video/hero.mp4'), webm: has('video/hero.webm') };
   @media (min-width: 900px) {
     .hero { grid-template-columns: 5fr 6fr; align-items: end; gap: 6vw; }
     .copy { grid-column: 1; grid-row: 1; }
+    .copy h1 { font-size: min(7.6vw, 124px); }
+    .copy h1 em { padding-left: 0.9em; white-space: nowrap; }
     .slides { grid-column: 2; grid-row: 1; aspect-ratio: auto; height: calc(100svh - 190px); }
-    .enso { width: 46%; left: -30%; top: auto; bottom: 6%; }
+    .enso { width: 34%; left: -12%; top: auto; bottom: 7%; }
     .tate { right: calc(var(--side) + 16px); top: 40px; color: var(--ink); mix-blend-mode: normal; }
   }
   @media (prefers-reduced-motion: reduce) {

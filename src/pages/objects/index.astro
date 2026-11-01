@@ -6,7 +6,7 @@ const objects = byFormat(await getArticles(), 'objects');
 ---
 <Base title="Objects" description="Japanese things worth reading closely — what they are made of, and what they hold.">
   <section class="section">
-    <div class="sec-hd"><span class="kicker">手元に置く日本</span><h1>Objects</h1><p class="lead">Things worth reading closely — what they are made of, and what they hold.</p></div>
+    <div class="sec-hd"><span lang="ja" class="kicker">手元に置く日本</span><h1>Objects</h1><p class="lead">Things worth reading closely — what they are made of, and what they hold.</p></div>
     <div class="grid-3">{objects.map((a) => <ArticleCard article={a} showThread={false} />)}</div>
     {objects.length === 0 && <p class="muted">The first objects are being photographed.</p>}
   </section>
