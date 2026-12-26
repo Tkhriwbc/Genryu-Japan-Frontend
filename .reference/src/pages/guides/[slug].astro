@@ -1,0 +1,328 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { dollars, draftMark, price, products, viewOf, type Product } from '../../lib/content';
+import { formatDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const v = viewOf(Astro.props.product as Product),
+  p = v.products.find((x) => x.slug === Astro.props.product.slug)!;
+const body = v.renderBody(p.body, { notes: false }),
+  buy = p.status === 'on-sale' && p.checkoutUrl && p.priceUsdCents !== null,
+  next = v.products.find((x) => x.slug === p.successor);
+const seller = p.provider === 'gumroad' ? 'Gumroad' : p.provider === 'stripe' ? 'Stripe' : '';
+const STATE = {
+  'coming-soon': 'In preparation. It is not for sale yet, and we do not take pre-orders.',
+  paused: 'Not available right now. If you already bought it, your download link still works.',
+  ended: next ? 'No longer sold. The current edition is ' : 'No longer sold.',
+  'on-sale': 'Not available right now.',
+};
+const facts = [
+  p.fileFormat,
+  p.pageCount ? `${p.pageCount} pages` : '',
+  `Version ${p.version}${p.releasedAt ? `, ${formatDate(p.releasedAt)}` : ''}`,
+]
+  .filter(Boolean)
+  .join(' · ');
+const schema = buy
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.title,
+      description: p.summary,
+      image: p.cover ? new URL(p.cover.og, Astro.site).toString() : undefined,
+      offers: {
+        '@type': 'Offer',
+        price: dollars(p.priceUsdCents),
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        url: new URL(p.url, Astro.site).toString(),
+      },
+    }
+  : undefined;
+---
+
+<Base
+  title={p.title}
+  description={p.summary.slice(0, 160)}
+  image={p.cover?.og}
+  schema={schema}
+  draft={draftMark(p)}
+  noIndex={p.status === 'ended' || p.status === 'paused'}
+>
+  <article class="section guide" data-product={p.slug}>
+    <div class:list={['top', { noimg: !p.cover }]}>
+      <Img image={p.cover} class="cov" eager sizes="(min-width: 900px) 38vw, 70vw" />
+      <div>
+        <p class="sm">
+          <a href="/guides">Guides</a>
+        </p>
+        <h1>{p.title}</h1>
+        <p class="sub">{p.subtitle}</p>
+        <p class="sum">{p.summary}</p>
+        {buy ? (
+          <div class="buy">
+            <a class="btn" href={p.checkoutUrl!} rel="noopener" data-e="checkout_click" data-t={p.slug}>
+              Buy for {price(p.priceUsdCents!)}
+            </a>
+            <p class="sm">
+              {facts}
+              <br />
+              You will leave this site. {seller} is the seller of record, takes the payment, adds any tax for your
+              country at checkout, and sends the files.
+            </p>
+          </div>
+        ) : (
+          <p class="state">
+            {STATE[p.status]}
+            {next && <a href={next.url}>{next.title}</a>}
+          </p>
+        )}
+        {p.sampleUrl && p.status !== 'ended' && (
+          <p class="sample">
+            <a href={p.sampleUrl} data-e="sample_click" data-t={p.slug}>
+              Read the free sample (PDF)
+            </a>
+            <span class="sm"> No sign-up.</span>
+          </p>
+        )}
+      </div>
+    </div>
+    <div class="col">
+      <div class="prose" set:html={body.html} />
+      <section>
+        <h2>What is inside</h2>
+        <ol class="in">
+          {p.contents.map((c) => (
+            <li>{c}</li>
+          ))}
+        </ol>
+      </section>
+      {p.samples.length > 0 && (
+        <section>
+          <h2>Sample pages</h2>
+          <div class="samples" tabindex="0" role="region" aria-label="Sample pages">
+            {p.samples.map((s) => (
+              <Img image={s} sizes="280px" />
+            ))}
+          </div>
+        </section>
+      )}
+      <section>
+        <h2>What you can read for free, and what this adds</h2>
+        <dl class="fp">
+          {p.freeVsPaid.map((x) => (
+            <div>
+              <dt>Free on this site</dt>
+              <dd>{x.free}</dd>
+              <dt>In the guide</dt>
+              <dd>{x.paid}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      {(buy || p.status === 'paused' || p.status === 'ended') && (
+        <section>
+          <h2>After you buy</h2>
+          <p>
+            The download link arrives by email within a few minutes. You can download the files again from the same
+            link.
+          </p>
+          <p>{p.refundText}</p>
+          <p>
+            Questions: <a href={`mailto:${p.supportEmail}`}>{p.supportEmail}</a>
+            {buy && (
+              <Fragment>
+                {' '}
+                · <a href="/legal">Legal notice</a>
+              </Fragment>
+            )}
+          </p>
+        </section>
+      )}
+      {p.changelog.length > 0 && (
+        <section>
+          <h2>Changes</h2>
+          <ul class="log">
+            {p.changelog.map((c) => (
+              <li>
+                <span class="muted">
+                  {c.version}, {formatDate(c.date)}
+                </span>{' '}
+                {c.note}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {buy && (
+        <p class="again">
+          <a class="btn" href={p.checkoutUrl!} rel="noopener" data-e="checkout_click" data-t={p.slug}>
+            Buy for {price(p.priceUsdCents!)}
+          </a>
+        </p>
+      )}
+    </div>
+  </article>
+</Base>
+<style>
+  .guide {
+    display: grid;
+    gap: clamp(56px, 8vw, 100px);
+  }
+  .sm a,
+  .col a:not(.btn),
+  .state a {
+    border-bottom: 1px solid var(--line);
+  }
+  .top {
+    display: grid;
+    gap: 32px;
+  }
+  .top :global(.cov) {
+    aspect-ratio: 2 / 3;
+    max-width: 190px;
+    border: 1px solid var(--line);
+  }
+  h1 {
+    margin: 12px 0 4px;
+    font-weight: 400;
+    font-size: clamp(44px, 7vw, 84px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+  .sub {
+    margin: 0 0 20px;
+    font-style: italic;
+    font-size: clamp(20px, 2.4vw, 26px);
+    line-height: 1.35;
+    color: var(--usu);
+  }
+  .sum {
+    margin: 0;
+    font-size: 19px;
+    max-width: 32em;
+  }
+  .buy {
+    margin-top: 28px;
+  }
+  .buy .sm {
+    margin: 14px 0 0;
+    max-width: 44em;
+  }
+  .btn {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px 28px;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  .btn:hover {
+    background: var(--usu);
+  }
+  .state {
+    margin: 28px 0 0;
+    border-top: 1px solid var(--ink);
+    padding-top: 14px;
+    font-size: 18px;
+    max-width: 32em;
+  }
+  .col {
+    max-width: var(--read);
+    display: grid;
+    gap: 56px;
+    min-width: 0;
+  }
+  .col > :global(*) {
+    min-width: 0;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  .col p {
+    margin: 0 0 0.9em;
+  }
+  .in {
+    margin: 0;
+    padding: 0 0 0 1.3em;
+  }
+  .in li {
+    padding: 6px 0;
+  }
+  .samples {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(280px, 70%);
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 8px;
+  }
+  .samples :global(.ph) {
+    aspect-ratio: 9 / 16;
+    border: 1px solid var(--line);
+    scroll-snap-align: start;
+  }
+  .fp {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .fp div {
+    display: grid;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .fp dt {
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--usu);
+  }
+  .fp dd {
+    margin: 0 0 6px;
+    line-height: 1.5;
+  }
+  .log {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .again {
+    margin: 0;
+  }
+  @media (min-width: 700px) {
+    .fp div {
+      grid-template-columns: 1fr 1fr;
+      gap: 0 32px;
+    }
+    .fp dt {
+      order: 0;
+    }
+    .fp dt:nth-of-type(2) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .fp dd:nth-of-type(2) {
+      grid-column: 2;
+      grid-row: 2;
+    }
+  }
+  @media (min-width: 900px) {
+    .top:not(.noimg) {
+      grid-template-columns: minmax(0, 340px) 1fr;
+      gap: 6vw;
+      align-items: end;
+    }
+    .top :global(.cov) {
+      max-width: none;
+    }
+  }
+</style>

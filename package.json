@@ -4,15 +4,33 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/pull-content.mjs && node scripts/build-fonts.mjs",
     "build": "astro build",
+    "postbuild": "node scripts/finish-sitemap.mjs && node scripts/verify-dist.mjs",
     "preview": "astro preview",
-    "astro": "astro"
+    "check": "astro check",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:build": "node --test --test-concurrency=1 \"tests/build/*.test.mjs\"",
+    "build:fixture": "CONTENT_FIXTURE=tests/fixtures/snapshot.${STAGE:-full}.json FIRST_DEPLOY=true SITE_URL=https://genryu-japan.com TERM_STYLE=romaji-kanji TERM_HOVER=true LEGAL_READY=true npm run build",
+    "test:e2e": "playwright test",
+    "test": "npm run check && npm run test:unit && npm run test:build && npm run build:fixture && npm run test:e2e"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.6.0",
-    "@fontsource/eb-garamond": "^5.3.0",
-    "@fontsource/zen-old-mincho": "^5.3.1",
     "astro": "^5.16.0",
     "marked": "^17.0.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.6",
+    "@axe-core/playwright": "^4.10.0",
+    "@fontsource/eb-garamond": "^5.2.7",
+    "@fontsource/zen-old-mincho": "^5.2.7",
+    "@playwright/test": "1.66.0",
+    "sharp": "^0.34.0",
+    "subset-font": "^2.4.0",
+    "typescript": "^5.9.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "@astrojs/language-server": "2.16.2"
   }
 }

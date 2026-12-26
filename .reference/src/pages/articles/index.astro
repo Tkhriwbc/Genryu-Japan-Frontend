@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import { getArticles } from '../../lib/content';
+import { FORMATS } from '../../lib/site';
+
+const all = await getArticles();
+const present = FORMATS.filter((f) => all.some((a) => a.format === f.key));
+---
+<Base title="Journal" description="Every article on Genryu Japan — journal pieces, deep dives, notes, field notes, essays and objects.">
+  <section class="section">
+    <div class="sec-hd"><span lang="ja" class="kicker">記事</span><h1>Journal</h1><p class="lead">Everything we have published, newest first.</p></div>
+    {present.length > 1 && (
+      <div class="filter" role="group" aria-label="Filter by format">
+        <button type="button" aria-pressed="true" data-f="">All</button>
+        {present.map((f) => <button type="button" aria-pressed="false" data-f={f.key}>{f.label}</button>)}
+      </div>
+    )}
+    <div class="rows">{all.map((a) => <div data-format={a.format}><ArticleRow article={a} excerpt /></div>)}</div>
+    {all.length === 0 && <p class="muted">The first articles are on their way.</p>}
+  </section>
+</Base>
+
+<style>
+  .filter { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 28px; }
+  .filter button { background: none; border: 0; padding: 8px 0; min-height: 44px; font: inherit; font-size: 17px; color: var(--usu); cursor: pointer; border-bottom: 1px solid transparent; }
+  .filter button[aria-pressed='true'] { color: var(--ink); border-color: var(--ink); }
+  .rows > div > :global(.row) { border-bottom: 1px solid var(--line); }
+  .rows > div[hidden] { display: none; }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter button');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll<HTMLElement>('.rows > [data-format]').forEach((row) => {
+        row.hidden = Boolean(b.dataset.f) && row.dataset.format !== b.dataset.f;
+      });
+    })
+  );
+</script>

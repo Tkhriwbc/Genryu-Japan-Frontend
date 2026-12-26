@@ -1,0 +1,126 @@
+---
+/**
+ * トップのヒーロー
+ * - 画像を最大3枚まで、ゆっくり切り替える
+ * - 背景に動画を薄く流す（public/video/hero.mp4 / hero.webm があれば）
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PUBLIC = path.resolve('public');
+const has = (p: string) => fs.existsSync(path.join(PUBLIC, p));
+interface Props { lead?: { title: string; href: string } | null }
+const { lead = null } = Astro.props;
+/** public/images/site/hero-1〜3.webp。ない枠は出さない。1枚もなければ墨の背景だけになる */
+const slides = [1, 2, 3].map((n) => `images/site/hero-${n}.webp`).filter(has);
+
+const video = { mp4: has('video/hero.mp4'), webm: has('video/hero.webm') };
+---
+<section class="hero" aria-label="Genryu Japan">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="ink"><i></i><i></i><i></i></div>
+    {(video.mp4 || video.webm) && (
+      <video muted loop playsinline preload="metadata">
+        {video.webm && <source src="/video/hero.webm" type="video/webm" />}
+        {video.mp4 && <source src="/video/hero.mp4" type="video/mp4" />}
+      </video>
+    )}
+  </div>
+
+  <div class:list={['slides', `n${slides.length}`]} aria-hidden="true">
+    {slides.map((src, i) => <div class="ph"><img src={`/${src}`} alt="" loading={i ? 'lazy' : 'eager'} /></div>)}
+    <svg class="enso" viewBox="0 0 300 300">
+      <path stroke-width="15" d="M118 52 C 160 34 232 52 258 112 C 284 176 240 252 160 262 C 86 270 34 214 40 150 C 44 102 74 70 104 58" />
+      <path stroke-width="4" d="M124 60 C 168 46 226 66 248 118 C 270 172 232 240 162 250" />
+    </svg>
+  </div>
+
+  <p lang="ja" class="tate ja">流れの、はじまりへ。</p>
+
+  <div class="copy">
+    <h1>The Origin<em>of Flow.</em></h1>
+    <p>Beyond the sights — the ideas, habits and histories that shape Japan, read from the source.</p>
+    <div class="foot">
+      {lead && <a class="lead-a" href={lead.href}><span class="sm">Start here</span><span class="lt">{lead.title}</span></a>}
+      <button type="button" class="pause" hidden>(Pause)</button>
+    </div>
+  </div>
+</section>
+
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: calc(100svh - 60px);
+    padding: 24px var(--side) 32px;
+    display: grid; grid-template-columns: 1fr; gap: 24px; grid-template-rows: minmax(38svh, 1fr) auto;
+  }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; }
+  .hero-bg video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero-bg::after { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: var(--veil, 0.8); }
+  .ink { position: absolute; inset: 0; background: var(--ph); }
+  .ink i { position: absolute; border-radius: 50%; background: var(--ph-ink); filter: blur(60px); opacity: 0.45; }
+  .ink i:nth-child(1) { width: 40vmax; height: 40vmax; left: -10%; top: 10%; }
+  .ink i:nth-child(2) { width: 30vmax; height: 30vmax; right: -5%; top: 40%; }
+  .ink i:nth-child(3) { width: 24vmax; height: 24vmax; left: 30%; bottom: -15%; }
+  /* 動くのは .play が付いている間だけ。止めるボタンがあるときにだけ付ける（WCAG 2.2.2） */
+  .play .ink i { animation: drift 24s ease-in-out infinite alternate; }
+  .play .ink i:nth-child(2) { animation-duration: 30s; animation-delay: -8s; }
+  .play .ink i:nth-child(3) { animation-duration: 36s; animation-delay: -15s; }
+  @keyframes drift { to { transform: translate(12vw, -8vh) scale(1.25); } }
+
+  .slides { position: relative; min-height: 38svh; height: 100%; width: 100%; }
+  .slides .ph { position: absolute; inset: 0; }
+  .slides .ph:nth-child(n + 2) { opacity: 0; }
+  .play .slides.n3 .ph { opacity: 0; animation: fade 18s linear infinite both; }
+  .play .slides.n3 .ph:nth-child(2) { animation-delay: 6s; }
+  .play .slides.n3 .ph:nth-child(3) { animation-delay: 12s; }
+  @keyframes fade { 0% { opacity: 0; } 6% { opacity: 1; } 33% { opacity: 1; } 39% { opacity: 0; } 100% { opacity: 0; } }
+
+  .enso { position: absolute; width: 62%; left: -8%; top: 8%; z-index: 2; pointer-events: none; color: var(--ink); mix-blend-mode: multiply; }
+  .enso path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw 2.4s cubic-bezier(0.6, 0.05, 0.3, 1) 0.3s forwards; }
+  .enso path + path { animation-delay: 0.45s; opacity: 0.55; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .tate { writing-mode: vertical-rl; font-size: clamp(18px, 2.2vw, 24px); letter-spacing: 0.35em; line-height: 2.2; position: absolute; right: var(--side); top: 32px; z-index: 3; margin: 0; }
+  .copy h1 { margin: 0; font-weight: 400; font-size: clamp(48px, 11vw, 132px); line-height: 0.95; letter-spacing: -0.01em; }
+  .copy h1 em { display: block; padding-left: 1.2em; }
+  .copy p { margin: 22px 0 0; font-size: 19px; max-width: 26em; }
+  .foot { margin-top: 32px; }
+  .lead-a { display: grid; gap: 2px; border-top: 1px solid var(--ink); padding-top: 12px; max-width: 26em; }
+  .lead-a .lt { font-size: 21px; line-height: 1.3; } .lead-a:hover .lt { color: var(--usu); }
+
+  .pause { display: block; margin-top: 8px; padding: 0; min-height: 44px; min-width: 44px; text-align: left; background: none; border: 0; font: inherit; font-size: 15px; color: var(--usu); cursor: pointer; }
+  .pause[hidden] { display: none; }
+
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .enso { mix-blend-mode: screen; } }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: 5fr 6fr; grid-template-rows: auto; align-items: end; gap: 6vw; }
+    .copy { grid-column: 1; grid-row: 1; }
+    .copy h1 { font-size: min(6.8vw, 124px); }
+    .copy h1 em { padding-left: 0.9em; white-space: nowrap; }
+    .slides { grid-column: 2; grid-row: 1; aspect-ratio: auto; height: calc(100svh - 190px); }
+    .enso { width: 34%; left: -12%; top: auto; bottom: 7%; }
+    .tate { right: calc(var(--side) + 16px); top: 40px; color: var(--ink); mix-blend-mode: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .enso path { stroke-dashoffset: 0; }
+  }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero')!,
+    b = hero.querySelector<HTMLButtonElement>('.pause')!,
+    v = hero.querySelector('video');
+  const play = (on: boolean) => {
+    hero.classList.toggle('play', on);
+    b.textContent = on ? '(Pause)' : '(Play)';
+    if (on) void v?.play().catch(() => {});
+    else v?.pause();
+  };
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    b.hidden = false;
+    play(true);
+    b.addEventListener('click', () => play(!hero.classList.contains('play')));
+  }
+</script>

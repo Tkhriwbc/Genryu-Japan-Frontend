@@ -1,0 +1,1615 @@
+{
+ "schemaVersion": "1",
+ "view": "published",
+ "generatedAt": "2026-05-01T00:00:00.000Z",
+ "snapshotHash": "sha256:ff4f8caede429c3fbc7beb503777766511a31a142a9987d52b37ac4b55d8098d",
+ "items": [
+  {
+   "kind": "article",
+   "externalId": "art-a-seat-on-the-last-train",
+   "locale": "en",
+   "hash": "sha256:a12b1fb955594bedc7862edd98ca144a9d4dc6e7e50563467c1841c6501452a4",
+   "firstPublishedAt": "2026-01-05T03:00:00.000Z",
+   "updatedAt": "2026-01-05T03:00:00.000Z",
+   "payload": {
+    "body": "*Prototype text, written to test the essay layout. It is not the editor's own essay.*\n\nNobody speaks on the last train, and nobody needs to. A man asleep against the door is moved, gently, by the shoulder of a stranger who does not look at him.\n\nI think about that shoulder often. It is not kindness exactly. It is closer to maintenance.",
+    "slug": "a-seat-on-the-last-train",
+    "layer": 4,
+    "title": "A Seat on the Last Train",
+    "format": "essay",
+    "images": [],
+    "offers": [],
+    "period": [
+     "contemporary"
+    ],
+    "places": [],
+    "thread": null,
+    "topics": [
+     "Topic 1",
+     "Topic 2"
+    ],
+    "aiUsage": "none",
+    "excerpt": "On being looked after by people who will never speak to you.",
+    "product": null,
+    "related": [],
+    "sources": [],
+    "category": "society",
+    "seoTitle": null,
+    "updateNote": null,
+    "reviewDueAt": null,
+    "threadOrder": null,
+    "editorialPick": false,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": []
+   },
+   "path": "/articles/a-seat-on-the-last-train"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-deep-dive",
+   "locale": "en",
+   "hash": "sha256:825b9ea1a8933959b71fbe136df3dd4d47a439a7da7b53e65721f12f921fe6a2",
+   "firstPublishedAt": "2026-01-14T03:00:00.000Z",
+   "updatedAt": "2026-01-14T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[machi]].[^s1] This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[machi]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\nThe third paragraph is shorter. It ends the section.\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.\n\n---\n\nFrom a sociological perspective, this paragraph follows a rule. It links to [another piece](/articles/sample-one), to [a missing piece](/articles/none), to [a place on this page](#nowhere), and shows `[[sando]]` as code.",
+    "slug": "sample-deep-dive",
+    "layer": 1,
+    "title": "Sample Deep Dive With a Title of Ordinary Length",
+    "format": "deep-dive",
+    "images": [
+     {
+      "alt": "Test drawing for cover",
+      "key": "cover",
+      "asset": "sha256:b567fa92049e7ad0632c1fbdf4c613ab53bff179a3236e5e4e7091344bea17f6",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "offers": [],
+    "period": [
+     "edo",
+     "modern",
+     "postwar",
+     "contemporary"
+    ],
+    "places": [
+     "Place 1",
+     "Place 2",
+     "Place 3",
+     "Place 4",
+     "Place 5",
+     "Place 6"
+    ],
+    "thread": "sample-thread-one",
+    "topics": [
+     "Topic 1",
+     "Topic 2",
+     "Topic 3",
+     "Topic 4"
+    ],
+    "aiUsage": "drafted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": null,
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": "https://example.com/source",
+      "kind": "secondary",
+      "title": "Test source 1",
+      "author": null,
+      "locator": null,
+      "publisher": "Test publisher",
+      "accessedAt": null
+     },
+     {
+      "key": "s2",
+      "url": null,
+      "kind": "secondary",
+      "title": "Test source 2",
+      "author": null,
+      "locator": "chapter 2",
+      "publisher": "Test publisher",
+      "accessedAt": null
+     },
+     {
+      "key": "s3",
+      "url": null,
+      "kind": "secondary",
+      "title": "Test source 3",
+      "author": null,
+      "locator": "chapter 2",
+      "publisher": "Test publisher",
+      "accessedAt": null
+     }
+    ],
+    "category": "places",
+    "seoTitle": null,
+    "updateNote": null,
+    "perspective": {
+     "gen": true,
+     "zen": true,
+     "zine": false
+    },
+    "reviewDueAt": null,
+    "threadOrder": 3,
+    "editorialPick": true,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "society"
+    ]
+   },
+   "path": "/articles/sample-deep-dive"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-field-note",
+   "locale": "en",
+   "hash": "sha256:7392ecad762c0be6b7adfdf58465b92d787e1d882aeed776b41ec8790e2fb1b1",
+   "firstPublishedAt": "2026-02-10T03:00:00.000Z",
+   "updatedAt": "2026-02-10T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[machi]]. This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[machi]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n![A figure](asset:fig1)\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.",
+    "slug": "sample-field-note",
+    "layer": 3,
+    "title": "Sample Field Note",
+    "format": "field-notes",
+    "images": [
+     {
+      "alt": "Test drawing for cover",
+      "key": "cover",
+      "asset": "sha256:0a844d9982314967b667661811e6800175b8b0aedb75cc595215b72742b4b12f",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     },
+     {
+      "alt": "Test drawing for fig1",
+      "key": "fig1",
+      "asset": "sha256:bba92c55b72c72aa09838b50dda911e69e045c235c3d253dde41080a7826cdc8",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": "Test caption for a drawing.",
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "offers": [
+     "sample-walk"
+    ],
+    "period": [
+     "contemporary"
+    ],
+    "places": [
+     "Place 1",
+     "Place 2",
+     "Place 3",
+     "Place 4",
+     "Place 5"
+    ],
+    "thread": "sample-thread-one",
+    "topics": [
+     "Topic 1",
+     "Topic 2",
+     "Topic 3"
+    ],
+    "aiUsage": "assisted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": null,
+    "related": [],
+    "sources": [],
+    "category": "places",
+    "seoTitle": null,
+    "updateNote": null,
+    "perspective": {
+     "gen": true,
+     "zen": true,
+     "zine": true
+    },
+    "reviewDueAt": null,
+    "threadOrder": 5,
+    "editorialPick": false,
+    "factCheckedAt": null,
+    "secondaryLayer": 2,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "culture"
+    ]
+   },
+   "path": "/field-notes/sample-field-note"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-four",
+   "locale": "en",
+   "hash": "sha256:446c9fd83c413db2e2c5efb620300c8cbb5cf199256f819ed0bc6cfade1ac68b",
+   "firstPublishedAt": "2026-03-27T03:00:00.000Z",
+   "updatedAt": "2026-03-27T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[machi]]. This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[machi]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\nThe third paragraph is shorter. It ends the section.\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.",
+    "slug": "sample-four",
+    "layer": 1,
+    "title": "Sample Piece Four, a Little Longer Than the Others",
+    "format": "notes",
+    "images": [],
+    "offers": [],
+    "period": [
+     "modern",
+     "postwar"
+    ],
+    "places": [
+     "Place 1",
+     "Place 2",
+     "Place 3"
+    ],
+    "thread": "sample-thread-one",
+    "topics": [
+     "Topic 1",
+     "Topic 2"
+    ],
+    "aiUsage": "drafted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": null,
+    "related": [],
+    "sources": [],
+    "category": "places",
+    "seoTitle": null,
+    "updateNote": null,
+    "perspective": {
+     "gen": true,
+     "zen": false,
+     "zine": false
+    },
+    "reviewDueAt": null,
+    "threadOrder": 4,
+    "editorialPick": false,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "language"
+    ]
+   },
+   "path": "/articles/sample-four"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-object",
+   "locale": "en",
+   "hash": "sha256:eb21df844b5ab66312a2140c119b4feee236e0051ac955932977c79287dedbac",
+   "firstPublishedAt": "2026-02-01T03:00:00.000Z",
+   "updatedAt": "2026-02-01T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[machi]].[^s1] This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[machi]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\nThe third paragraph is shorter. It ends the section.\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.",
+    "slug": "sample-object",
+    "layer": 1,
+    "title": "Sample Object",
+    "format": "objects",
+    "images": [
+     {
+      "alt": "Test drawing for cover",
+      "key": "cover",
+      "asset": "sha256:e32f121bc2c0ea20ff2cbf28004f511afe6b64dd5c3cd6d2e0550f6655d0fe86",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "offers": [],
+    "period": [
+     "edo",
+     "contemporary"
+    ],
+    "places": [],
+    "thread": null,
+    "topics": [
+     "Topic 1",
+     "Topic 2",
+     "Topic 3",
+     "Topic 4"
+    ],
+    "aiUsage": "drafted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": "sample-guide",
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": "https://example.com/source",
+      "kind": "secondary",
+      "title": "Test source 1",
+      "author": null,
+      "locator": null,
+      "publisher": "Test publisher",
+      "accessedAt": null
+     }
+    ],
+    "category": "everyday-life",
+    "seoTitle": null,
+    "updateNote": null,
+    "perspective": {
+     "gen": true,
+     "zen": true,
+     "zine": true
+    },
+    "reviewDueAt": null,
+    "threadOrder": null,
+    "editorialPick": false,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "culture",
+     "arts"
+    ]
+   },
+   "path": "/objects/sample-object"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-one",
+   "locale": "en",
+   "hash": "sha256:5b84eed6558b9e0c2e8d1b4b4aced8ffc354fcf8160b8e30fdaca684f448c115",
+   "firstPublishedAt": "2026-03-09T03:00:00.000Z",
+   "updatedAt": "2026-04-02T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[sando|Sandō]] and [[keyaki|zelkova trees]].[^s1] This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[sando|Sandō]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\nThe third paragraph is shorter. It ends the section.\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.",
+    "slug": "sample-one",
+    "layer": 1,
+    "title": "Sample Piece One, With Everything",
+    "format": "journal",
+    "images": [
+     {
+      "alt": "Test drawing for cover",
+      "key": "cover",
+      "asset": "sha256:bba92c55b72c72aa09838b50dda911e69e045c235c3d253dde41080a7826cdc8",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "offers": [
+     "sample-official",
+     "sample-walk"
+    ],
+    "period": [
+     "modern",
+     "postwar",
+     "contemporary"
+    ],
+    "places": [
+     "Place 1",
+     "Place 2",
+     "Place 3",
+     "Place 4"
+    ],
+    "thread": "sample-thread-one",
+    "topics": [
+     "Topic 1",
+     "Topic 2",
+     "Topic 3",
+     "Topic 4"
+    ],
+    "aiUsage": "drafted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": "sample-guide",
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": "https://example.com/source",
+      "kind": "secondary",
+      "title": "Test source 1",
+      "author": null,
+      "locator": null,
+      "publisher": "Test publisher",
+      "accessedAt": null
+     },
+     {
+      "key": "s2",
+      "url": null,
+      "kind": "secondary",
+      "title": "Test source 2",
+      "author": null,
+      "locator": "chapter 2",
+      "publisher": "Test publisher",
+      "accessedAt": null
+     },
+     {
+      "key": "s3",
+      "url": null,
+      "kind": "secondary",
+      "title": "Test source 3",
+      "author": null,
+      "locator": "chapter 2",
+      "publisher": "Test publisher",
+      "accessedAt": null
+     }
+    ],
+    "category": "places",
+    "seoTitle": null,
+    "updateNote": "Corrected a test sentence",
+    "perspective": {
+     "gen": true,
+     "zen": true,
+     "zine": true
+    },
+    "reviewDueAt": null,
+    "threadOrder": 1,
+    "editorialPick": true,
+    "factCheckedAt": "2026-12-25",
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "culture",
+     "society"
+    ]
+   },
+   "path": "/articles/sample-one"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-three",
+   "locale": "en",
+   "hash": "sha256:e17bdddf37a981d60867c7d32d68533a6e91158c54c40e847a21ad33277444ba",
+   "firstPublishedAt": "2026-03-18T03:00:00.000Z",
+   "updatedAt": "2026-03-18T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[machi]].[^s1] This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[machi]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\nThe third paragraph is shorter. It ends the section.\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.",
+    "slug": "sample-three",
+    "layer": 2,
+    "title": "Sample Piece Three",
+    "format": "journal",
+    "images": [
+     {
+      "alt": "Test drawing for cover",
+      "key": "cover",
+      "asset": "sha256:10c682e389c404884505d46def0d6f15ff86a7922c3571cf82d681f181fb76b1",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "offers": [],
+    "period": [
+     "postwar",
+     "contemporary"
+    ],
+    "places": [
+     "Place 1"
+    ],
+    "thread": "sample-thread-three",
+    "topics": [
+     "Topic 1",
+     "Topic 2",
+     "Topic 3",
+     "Topic 4"
+    ],
+    "aiUsage": "drafted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": null,
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": "https://example.com/source",
+      "kind": "secondary",
+      "title": "Test source 1",
+      "author": null,
+      "locator": null,
+      "publisher": "Test publisher",
+      "accessedAt": null
+     },
+     {
+      "key": "s2",
+      "url": null,
+      "kind": "secondary",
+      "title": "Test source 2",
+      "author": null,
+      "locator": "chapter 2",
+      "publisher": "Test publisher",
+      "accessedAt": null
+     }
+    ],
+    "category": "everyday-life",
+    "seoTitle": null,
+    "updateNote": null,
+    "perspective": {
+     "gen": true,
+     "zen": false,
+     "zine": true
+    },
+    "reviewDueAt": null,
+    "threadOrder": 1,
+    "editorialPick": true,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "society"
+    ]
+   },
+   "path": "/articles/sample-three"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-sample-two-senses",
+   "locale": "en",
+   "hash": "sha256:26b139ff2d7ce54c492c72488338045c11a4327e9cb194f12760292cf34921a2",
+   "firstPublishedAt": "2026-01-23T03:00:00.000Z",
+   "updatedAt": "2026-01-23T03:00:00.000Z",
+   "payload": {
+    "body": "Opening line with [[ma#space|ma]] and later [[ma#timing|ma]].[^s1] This is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\n## First heading\n\nA second paragraph follows. It has *emphasis*, a little **weight**, and a [link](https://example.com/), because those three things appear in almost every article.\n\nHere [[ma#space|ma]] appears again and must not open a second note.\n\n## First heading\n\nThis is test text. It stands in for a real paragraph and is about as long as one, so that line length, spacing and the rhythm between paragraphs can be checked by eye and by machine.\n\nThe third paragraph is shorter. It ends the section.\n\n### Smaller heading\n\nThe third paragraph is shorter. It ends the section.",
+    "slug": "sample-two-senses",
+    "layer": 1,
+    "title": "Sample: One Word, Two Senses",
+    "format": "notes",
+    "images": [
+     {
+      "alt": "Test drawing for cover",
+      "key": "cover",
+      "asset": "sha256:83340af57e4327e67ccd50ec6f08fcbfcf6c1e7dbdd8a72388792acf82f648bd",
+      "credit": "Drawing: Genryu Japan (test)",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "offers": [],
+    "period": [
+     "medieval",
+     "contemporary"
+    ],
+    "places": [],
+    "thread": "sample-thread-two",
+    "topics": [
+     "Topic 1",
+     "Topic 2",
+     "Topic 3",
+     "Topic 4"
+    ],
+    "aiUsage": "drafted",
+    "excerpt": "Test excerpt. One or two short sentences that say why this piece is worth opening.",
+    "product": null,
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": "https://example.com/source",
+      "kind": "secondary",
+      "title": "Test source 1",
+      "author": null,
+      "locator": null,
+      "publisher": "Test publisher",
+      "accessedAt": null
+     },
+     {
+      "key": "s2",
+      "url": null,
+      "kind": "secondary",
+      "title": "Test source 2",
+      "author": null,
+      "locator": "chapter 2",
+      "publisher": "Test publisher",
+      "accessedAt": null
+     }
+    ],
+    "category": "language",
+    "seoTitle": null,
+    "updateNote": null,
+    "perspective": {
+     "gen": true,
+     "zen": true,
+     "zine": false
+    },
+    "reviewDueAt": null,
+    "threadOrder": 1,
+    "editorialPick": true,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": [
+     "culture",
+     "arts"
+    ]
+   },
+   "path": "/articles/sample-two-senses"
+  },
+  {
+   "kind": "article",
+   "externalId": "art-why-does-a-very-long-title",
+   "locale": "en",
+   "hash": "sha256:da8e32f4d605aee3feb6fa2f75325f4bb1e3925d90708c371f8432fdb4bd0a33",
+   "firstPublishedAt": "2026-02-19T03:00:00.000Z",
+   "updatedAt": "2026-02-19T03:00:00.000Z",
+   "payload": {
+    "body": "This page exists to check the layout. It has a long phrase in it, [[chinju-no-mori-monzen]], and a compound that cannot be broken easily: 東京地下鉄銀座線表参道駅神宮前方面改札口.\n\n## A heading with *emphasis* and [[sando]] inside it\n\nA paragraph with a [link](https://example.com/a-very-long-url-that-should-wrap-without-breaking-the-layout-on-a-small-screen) and a list.\n\n- First item\n- Second item with [[torii]]\n\n> A quotation that mentions [[machi]] should not show a note marker.",
+    "slug": "why-does-a-very-long-title",
+    "layer": 2,
+    "title": "Why Does the Smallest Station in a City of Millions Still Keep a Handwritten Board for Messages Nobody Leaves?",
+    "format": "notes",
+    "images": [],
+    "offers": [],
+    "period": [],
+    "places": [],
+    "thread": null,
+    "topics": [],
+    "aiUsage": "drafted",
+    "excerpt": "A layout test with a long title, a long Japanese phrase, no cover image, no thread and no sources, so that the page can be checked when almost everything optional is missing.",
+    "product": null,
+    "related": [],
+    "sources": [],
+    "category": "everyday-life",
+    "seoTitle": null,
+    "updateNote": null,
+    "reviewDueAt": null,
+    "threadOrder": null,
+    "editorialPick": false,
+    "factCheckedAt": null,
+    "secondaryLayer": null,
+    "seoDescription": null,
+    "secondaryCategories": []
+   },
+   "path": "/articles/why-does-a-very-long-title"
+  },
+  {
+   "kind": "offer",
+   "externalId": "offer-sample-official",
+   "locale": "en",
+   "hash": "sha256:a2ad5e2d0962108c53459ed65e75f0bd100776b367ee93b66c85732eb1c7fbbc",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "url": "https://official.example.org/en/",
+    "slug": "sample-official",
+    "basis": "desk-research",
+    "title": "Sample official page",
+    "reason": "Test reason. It says in one sentence why this link helps the reader.",
+    "status": "active",
+    "partner": "direct",
+    "category": "experience",
+    "checkedAt": "2026-12-25",
+    "reviewDueAt": "2027-03-25",
+    "relationship": "none"
+   },
+   "path": null
+  },
+  {
+   "kind": "offer",
+   "externalId": "offer-sample-walk",
+   "locale": "en",
+   "hash": "sha256:7d1dc49f0f892ce18cd58705d64fb5427e67538d51ef68a43e6d736ff7587275",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "url": "https://www.partner.example.com/activity/sample/",
+    "slug": "sample-walk",
+    "basis": "desk-research",
+    "title": "Sample walk with a partner",
+    "reason": "Test reason. It says in one sentence why this link helps the reader.",
+    "status": "active",
+    "partner": "sample-partner",
+    "category": "experience",
+    "checkedAt": "2026-12-25",
+    "reviewDueAt": "2027-03-25",
+    "relationship": "affiliate"
+   },
+   "path": null
+  },
+  {
+   "kind": "partner",
+   "externalId": "partner-direct",
+   "locale": "en",
+   "hash": "sha256:00e91a5452a1545c2a986620c174965e612da95c75c5392b613a181ee6c36ae4",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "name": "Direct links",
+    "slug": "direct",
+    "network": null,
+    "contract": "none",
+    "subIdParam": null,
+    "allowedHosts": [
+     "official.example.org"
+    ],
+    "disclosureText": null
+   },
+   "path": null
+  },
+  {
+   "kind": "partner",
+   "externalId": "partner-sample",
+   "locale": "en",
+   "hash": "sha256:9425fef4ebd9ba13b370346e16577ffdd3d7d26280c6e124d031620cd377dbe0",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "name": "Sample Partner",
+    "slug": "sample-partner",
+    "network": "Sample Network",
+    "contract": "approved",
+    "subIdParam": "sub_id",
+    "allowedHosts": [
+     "partner.example.com"
+    ],
+    "disclosureText": null
+   },
+   "path": null
+  },
+  {
+   "kind": "product",
+   "externalId": "prod-sample-guide",
+   "locale": "en",
+   "hash": "sha256:418947f58e3de62f38f8d7fcd8d4176956acad08b008e710f067338554519a3c",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "body": "Test text for the guide.\n\nIt has two short paragraphs.",
+    "slug": "sample-guide",
+    "title": "Sample Guide",
+    "images": [
+     {
+      "alt": "Test image cover",
+      "key": "cover",
+      "asset": "sha256:b567fa92049e7ad0632c1fbdf4c613ab53bff179a3236e5e4e7091344bea17f6",
+      "credit": "Genryu Japan",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     },
+     {
+      "alt": "Test image sample1",
+      "key": "sample1",
+      "asset": "sha256:b567fa92049e7ad0632c1fbdf4c613ab53bff179a3236e5e4e7091344bea17f6",
+      "credit": "Genryu Japan",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     },
+     {
+      "alt": "Test image sample2",
+      "key": "sample2",
+      "asset": "sha256:b567fa92049e7ad0632c1fbdf4c613ab53bff179a3236e5e4e7091344bea17f6",
+      "credit": "Genryu Japan",
+      "caption": null,
+      "license": "own",
+      "sourceUrl": null
+     }
+    ],
+    "status": "on-sale",
+    "summary": "Test summary. It says in two or three sentences who the guide is for and what is inside. This is the third sentence.",
+    "version": "1.0",
+    "contents": [
+     "Test chapter 1, with a line about what is in it",
+     "Test chapter 2, with a line about what is in it",
+     "Test chapter 3, with a line about what is in it",
+     "Test chapter 4, with a line about what is in it",
+     "Test chapter 5, with a line about what is in it"
+    ],
+    "provider": "gumroad",
+    "subtitle": "Test subtitle for a guide",
+    "changelog": [
+     {
+      "date": "2026-12-25",
+      "note": "First edition",
+      "version": "1.0"
+     }
+    ],
+    "pageCount": 64,
+    "successor": null,
+    "fileFormat": "PDF, phone and A5 print layouts",
+    "freeVsPaid": [
+     {
+      "free": "Test: what is free, line 1",
+      "paid": "Test: what the guide adds, line 1"
+     },
+     {
+      "free": "Test: what is free, line 2",
+      "paid": "Test: what the guide adds, line 2"
+     },
+     {
+      "free": "Test: what is free, line 3",
+      "paid": "Test: what the guide adds, line 3"
+     }
+    ],
+    "refundText": "If it is not useful, write to us within 14 days and we will refund it. You do not need to give a reason.",
+    "releasedAt": "2026-12-25",
+    "checkoutUrl": "https://example.com/checkout-sample",
+    "supportEmail": "hello@genryu-japan.com",
+    "priceUsdCents": 1200
+   },
+   "path": "/guides/sample-guide"
+  },
+  {
+   "kind": "product",
+   "externalId": "product-sample-guide-paused",
+   "locale": "en",
+   "hash": "sha256:f0d821753adca93bdf482f387ebb718257498446874034e8694e2fa0e68d2b66",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "body": "Test text for the guide.\n\nIt has two short paragraphs.",
+    "slug": "sample-guide-paused",
+    "title": "Sample Guide, Paused",
+    "images": [],
+    "status": "paused",
+    "summary": "Test summary. It says in two or three sentences who the guide is for and what is inside. This is the third sentence.",
+    "version": "1.0",
+    "contents": [
+     "Test chapter 1, with a line about what is in it",
+     "Test chapter 2, with a line about what is in it",
+     "Test chapter 3, with a line about what is in it",
+     "Test chapter 4, with a line about what is in it",
+     "Test chapter 5, with a line about what is in it"
+    ],
+    "provider": "gumroad",
+    "subtitle": "Test subtitle for a guide",
+    "changelog": [
+     {
+      "date": "2026-12-25",
+      "note": "First edition",
+      "version": "1.0"
+     }
+    ],
+    "pageCount": 64,
+    "successor": null,
+    "fileFormat": "PDF, phone and A5 print layouts",
+    "freeVsPaid": [
+     {
+      "free": "Test: what is free, line 1",
+      "paid": "Test: what the guide adds, line 1"
+     },
+     {
+      "free": "Test: what is free, line 2",
+      "paid": "Test: what the guide adds, line 2"
+     },
+     {
+      "free": "Test: what is free, line 3",
+      "paid": "Test: what the guide adds, line 3"
+     }
+    ],
+    "refundText": "If it is not useful, write to us within 14 days and we will refund it. You do not need to give a reason.",
+    "releasedAt": "2026-10-01",
+    "checkoutUrl": "https://example.com/checkout-sample-2",
+    "supportEmail": "hello@genryu-japan.com",
+    "priceUsdCents": 800
+   },
+   "path": "/guides/sample-guide-paused"
+  },
+  {
+   "kind": "product",
+   "externalId": "product-sample-guide-soon",
+   "locale": "en",
+   "hash": "sha256:10394faf27a329e4bc13159d4e2569627bf51cc8f0bae335331b57acd0337fd7",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "body": "Test text for the guide.\n\nIt has two short paragraphs.",
+    "slug": "sample-guide-soon",
+    "title": "Sample Guide in Preparation",
+    "images": [],
+    "status": "coming-soon",
+    "summary": "Test summary. It says in two or three sentences who the guide is for and what is inside. This is the third sentence.",
+    "version": "1.0",
+    "contents": [
+     "Test chapter 1, with a line about what is in it",
+     "Test chapter 2, with a line about what is in it",
+     "Test chapter 3, with a line about what is in it",
+     "Test chapter 4, with a line about what is in it",
+     "Test chapter 5, with a line about what is in it"
+    ],
+    "provider": "gumroad",
+    "subtitle": "Test subtitle for a guide",
+    "changelog": [
+     {
+      "date": "2026-12-25",
+      "note": "First edition",
+      "version": "1.0"
+     }
+    ],
+    "pageCount": 64,
+    "successor": null,
+    "fileFormat": "PDF, phone and A5 print layouts",
+    "freeVsPaid": [
+     {
+      "free": "Test: what is free, line 1",
+      "paid": "Test: what the guide adds, line 1"
+     },
+     {
+      "free": "Test: what is free, line 2",
+      "paid": "Test: what the guide adds, line 2"
+     },
+     {
+      "free": "Test: what is free, line 3",
+      "paid": "Test: what the guide adds, line 3"
+     }
+    ],
+    "refundText": "If it is not useful, write to us within 14 days and we will refund it. You do not need to give a reason.",
+    "releasedAt": null,
+    "checkoutUrl": null,
+    "supportEmail": "hello@genryu-japan.com",
+    "priceUsdCents": null
+   },
+   "path": "/guides/sample-guide-soon"
+  },
+  {
+   "kind": "term",
+   "externalId": "term-chinju-no-mori-monzen",
+   "locale": "en",
+   "hash": "sha256:e67abfb6ffc9d239c83bf1889736ca0a6948fc2ad697bf11b6f364a3ae8f2a3b",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "鎮守の森に抱かれた門前町の賑わい",
+    "body": null,
+    "kana": "ちんじゅのもりにいだかれたもんぜんまちのにぎわい",
+    "slug": "chinju-no-mori-monzen",
+    "gloss": "the bustle of a temple town held by its shrine forest",
+    "place": null,
+    "short": "A deliberately long entry, used to check how the layout holds up on a narrow screen without breaking.",
+    "romaji": "chinju no mori ni idakareta monzenmachi no nigiwai",
+    "senses": [],
+    "aliases": [],
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "expression",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-engawa",
+   "locale": "en",
+   "hash": "sha256:b63048b86bb6bffd0e0dd8853da00d7a430e76a44d142eb9e7dd1e2fadb018e8",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "縁側",
+    "body": null,
+    "kana": "えんがわ",
+    "slug": "engawa",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “engawa”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "engawa",
+    "senses": [],
+    "aliases": [],
+    "related": [
+     "ma"
+    ],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "object",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-jingu",
+   "locale": "en",
+   "hash": "sha256:bea8f8067f7ff03499e1c7ab476ba70313df843b3a9207cc4494d7cc3e969abd",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "明治神宮",
+    "body": null,
+    "kana": "めいじじんぐう",
+    "slug": "jingu",
+    "gloss": "test gloss",
+    "place": {
+     "prefecture": "Tokyo",
+     "verifiedAt": "2026-12-25",
+     "officialUrl": "https://official.example.org/",
+     "municipality": "Shibuya"
+    },
+    "short": "Test note for “Meiji Jingū”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "Meiji Jingū",
+    "senses": [],
+    "aliases": [
+     "Meiji Shrine",
+     "Meiji Jingu"
+    ],
+    "related": [
+     "sando"
+    ],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "place",
+    "displayForm": "Meiji Jingu",
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-keyaki",
+   "locale": "en",
+   "hash": "sha256:28245e9c2dc72b27be21f2f5b427ec30d8102aa73fc964e61806d58a14425f9e",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "欅",
+    "body": null,
+    "kana": "けやき",
+    "slug": "keyaki",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “keyaki”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "keyaki",
+    "senses": [],
+    "aliases": [
+     "ケヤキ",
+     "zelkova"
+    ],
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "object",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-konbini",
+   "locale": "en",
+   "hash": "sha256:cbee8b9c8897de20ecbcbecffa4db5ebc8d20cdc7e16c011236d9d3024c87358",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "コンビニ",
+    "body": "Test text about a word.[^s1]\n\n## First heading\n\nTest text ends here.",
+    "kana": "こんびに",
+    "slug": "konbini",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “konbini”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "konbini",
+    "senses": [],
+    "aliases": [
+     "konbiniensu sutoa",
+     "conbini"
+    ],
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": true,
+    "termKind": "object",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": "/words/konbini"
+  },
+  {
+   "kind": "term",
+   "externalId": "term-ma",
+   "locale": "en",
+   "hash": "sha256:116ea507c9828dceebf7446aec0dabdb9b39fca48686c28420ecdfafc52ccd64",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "間",
+    "body": "Test text about a word.[^s1]\n\n## First heading\n\nTest text ends here.",
+    "kana": "ま",
+    "slug": "ma",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “ma”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "ma",
+    "senses": [
+     {
+      "key": "space",
+      "gloss": "test gloss",
+      "label": "Sense one",
+      "short": "Test note, sense one."
+     },
+     {
+      "key": "timing",
+      "gloss": "test gloss",
+      "label": "Sense two",
+      "short": "Test note, sense two."
+     },
+     {
+      "key": "distance",
+      "gloss": "test gloss",
+      "label": "Sense three",
+      "short": "Test note, sense three."
+     }
+    ],
+    "aliases": [
+     "間合い"
+    ],
+    "related": [
+     "engawa"
+    ],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "concept",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": "/words/ma"
+  },
+  {
+   "kind": "term",
+   "externalId": "term-machi",
+   "locale": "en",
+   "hash": "sha256:b6f21ade75150a61e1ca9187b0aaf8cbf25e842f9d5677026dc306e9518c82be",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "町",
+    "body": null,
+    "kana": "まち",
+    "slug": "machi",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “machi”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "machi",
+    "senses": [],
+    "aliases": [
+     "街",
+     "chō"
+    ],
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "concept",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-omotesando",
+   "locale": "en",
+   "hash": "sha256:60b921d82fd1c40dd194c5da22b4601aaf8eb1b04a22f8d928c19739f05b5ded",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "表参道",
+    "body": "Test text about a word.[^s1]\n\n## First heading\n\nTest text ends here.",
+    "kana": "おもてさんどう",
+    "slug": "omotesando",
+    "gloss": "test gloss",
+    "place": {
+     "prefecture": "Tokyo",
+     "verifiedAt": "2026-12-25",
+     "officialUrl": null,
+     "municipality": "Shibuya / Minato"
+    },
+    "short": "Test note for “Omotesandō”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "Omotesandō",
+    "senses": [],
+    "aliases": [
+     "Omotesando",
+     "Omote-sando",
+     "表参道駅"
+    ],
+    "related": [
+     "sando",
+     "jingu"
+    ],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "place",
+    "displayForm": "Omotesando",
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": "/words/omotesando"
+  },
+  {
+   "kind": "term",
+   "externalId": "term-sando",
+   "locale": "en",
+   "hash": "sha256:de5405ce96afe208a5101040eddd341124754e0cc0fe27eed8ea0a5395873a02",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "参道",
+    "body": "Test text about a word.[^s1]\n\n## First heading\n\nIt points to [[omotesando|another word]] and [[jingu|a third]].\n\n## Second heading\n\nTest text ends here.",
+    "kana": "さんどう",
+    "slug": "sando",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “sandō”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "sandō",
+    "senses": [],
+    "aliases": [
+     "sandou",
+     "sando",
+     "omotesando no sando"
+    ],
+    "related": [
+     "omotesando",
+     "jingu",
+     "torii"
+    ],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [
+     {
+      "en": "Test sentence.",
+      "ja": "参道を歩く",
+      "kana": "さんどうをあるく",
+      "romaji": "sandō o aruku",
+      "situation": "Test situation"
+     },
+     {
+      "en": "Test sentence.",
+      "ja": "表参道",
+      "kana": "おもてさんどう",
+      "romaji": "omote-sandō",
+      "situation": null
+     }
+    ],
+    "loanword": false,
+    "termKind": "concept",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": "/words/sando"
+  },
+  {
+   "kind": "term",
+   "externalId": "term-sankin-kotai",
+   "locale": "en",
+   "hash": "sha256:18c1cbdd661694c07b9ed358a4adfca1c311992896ea180668b261620255c04f",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "参勤交代",
+    "body": null,
+    "kana": "さんきんこうたい",
+    "slug": "sankin-kotai",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “sankin kōtai”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "sankin kōtai",
+    "senses": [],
+    "aliases": [],
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "history",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-tenugui",
+   "locale": "en",
+   "hash": "sha256:30655fc58ae4b1d3e82d61d1eb3ee24c538ac57cf25ba67130ac97aeb3211edd",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "手拭い",
+    "body": null,
+    "kana": "てぬぐい",
+    "slug": "tenugui",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “tenugui”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "tenugui",
+    "senses": [],
+    "aliases": [
+     "手ぬぐい"
+    ],
+    "related": [],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": false,
+    "termKind": "object",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "term",
+   "externalId": "term-torii",
+   "locale": "en",
+   "hash": "sha256:471a7712e1e7da802074245fb49bb666325100b0b4a06b1ca3045f8b1a39c158",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "ja": "鳥居",
+    "body": null,
+    "kana": "とりい",
+    "slug": "torii",
+    "gloss": "test gloss",
+    "place": null,
+    "short": "Test note for “torii”. It is about as long as a real note, so that the box can be checked.",
+    "romaji": "torii",
+    "senses": [],
+    "aliases": [],
+    "related": [
+     "sando"
+    ],
+    "sources": [
+     {
+      "key": "s1",
+      "url": null,
+      "kind": "secondary",
+      "title": "Sample reference (prototype only)",
+      "author": null,
+      "locator": null,
+      "publisher": null,
+      "accessedAt": null
+     }
+    ],
+    "examples": [],
+    "loanword": true,
+    "termKind": "object",
+    "displayForm": null,
+    "reviewDueAt": null,
+    "factCheckedAt": null
+   },
+   "path": null
+  },
+  {
+   "kind": "thread",
+   "externalId": "thread-sample-thread-one",
+   "locale": "en",
+   "hash": "sha256:059fefb24dd5e7cb996b88dc2b1fdfbb22cc2b9b635b4de03980a2cfb1d1f1db",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "slug": "sample-thread-one",
+    "order": 1,
+    "title": "Sample Thread One",
+    "current": true,
+    "question": "What does test question 1 ask, and how long can it be?",
+    "description": "Test description. It explains in two sentences what connects the pieces. This is the second one."
+   },
+   "path": "/threads/sample-thread-one"
+  },
+  {
+   "kind": "thread",
+   "externalId": "thread-sample-thread-three",
+   "locale": "en",
+   "hash": "sha256:287b42e03f5ee30532e5ea4aec17ad72f90d0f789a9dd6da852e2f57b800524e",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "slug": "sample-thread-three",
+    "order": 2,
+    "title": "Sample Thread Three",
+    "current": false,
+    "question": "What does test question 2 ask, and how long can it be?",
+    "description": "Test description. It explains in two sentences what connects the pieces. This is the second one."
+   },
+   "path": "/threads/sample-thread-three"
+  },
+  {
+   "kind": "thread",
+   "externalId": "thread-sample-thread-two",
+   "locale": "en",
+   "hash": "sha256:0206d0244f4f52023a7b2590cd2b1280bd79020c7ff52da6bbac75a5f61f6b3b",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "slug": "sample-thread-two",
+    "order": 3,
+    "title": "Sample Thread Two",
+    "current": false,
+    "question": "What does test question 3 ask, and how long can it be?",
+    "description": "Test description. It explains in two sentences what connects the pieces. This is the second one."
+   },
+   "path": "/threads/sample-thread-two"
+  }
+ ],
+ "assets": [
+  {
+   "id": "sha256:0a844d9982314967b667661811e6800175b8b0aedb75cc595215b72742b4b12f",
+   "mime": "image/webp",
+   "bytes": 3768,
+   "width": 960,
+   "height": 600
+  },
+  {
+   "id": "sha256:10c682e389c404884505d46def0d6f15ff86a7922c3571cf82d681f181fb76b1",
+   "mime": "image/webp",
+   "bytes": 2754,
+   "width": 960,
+   "height": 600
+  },
+  {
+   "id": "sha256:83340af57e4327e67ccd50ec6f08fcbfcf6c1e7dbdd8a72388792acf82f648bd",
+   "mime": "image/webp",
+   "bytes": 25870,
+   "width": 960,
+   "height": 600
+  },
+  {
+   "id": "sha256:b567fa92049e7ad0632c1fbdf4c613ab53bff179a3236e5e4e7091344bea17f6",
+   "mime": "image/webp",
+   "bytes": 25398,
+   "width": 960,
+   "height": 600
+  },
+  {
+   "id": "sha256:bba92c55b72c72aa09838b50dda911e69e045c235c3d253dde41080a7826cdc8",
+   "mime": "image/webp",
+   "bytes": 16412,
+   "width": 960,
+   "height": 600
+  },
+  {
+   "id": "sha256:e32f121bc2c0ea20ff2cbf28004f511afe6b64dd5c3cd6d2e0550f6655d0fe86",
+   "mime": "image/webp",
+   "bytes": 129098,
+   "width": 960,
+   "height": 600
+  }
+ ],
+ "redirects": [
+  {
+   "from": "/articles/sample-two",
+   "to": "/index/places",
+   "status": 301,
+   "item": "article:art-sample-two:en",
+   "publicationId": "00000000-0000-4000-8000-000000000001"
+  }
+ ],
+ "brokenOffers": [],
+ "excluded": []
+}

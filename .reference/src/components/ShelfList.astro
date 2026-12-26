@@ -1,0 +1,42 @@
+---
+/** 7つの棚とThreadの一覧。トップと /shelves で同じものを使う。記事のない棚はリンクにしない */
+import { getArticles, getThreads, inCategory } from '../lib/content';
+import { CATEGORIES, categoryUrl, threadUrl } from '../lib/site';
+const all = await getArticles();
+const threads = await getThreads();
+---
+
+<nav class="cats" aria-label="Categories">
+  {CATEGORIES.map((c) =>
+    inCategory(all, c.slug).length > 0 ? (
+      <a href={categoryUrl(c.slug)}>
+        <span class="name">{c.name}</span>
+        <span class="sm">{c.description}</span>
+      </a>
+    ) : (
+      <div class="none">
+        <span class="name">{c.name}</span>
+        <span class="sm">Not yet</span>
+      </div>
+    ),
+  )}
+</nav>
+{threads.length > 0 && (
+  <div class="threads-list">
+    <span class="sm">Threads —</span>
+    {threads.map((t) => (
+      <a href={threadUrl(t.slug)}>{t.title}</a>
+    ))}
+  </div>
+)}
+<style>
+  .none {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--usu);
+  }
+</style>

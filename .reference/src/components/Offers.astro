@@ -1,0 +1,64 @@
+---
+import type { Offer, Article } from '../lib/content';
+import { subIdUrl } from '../lib/site';
+interface Props {
+  offers: Offer[];
+  article: Article;
+}
+const { offers, article: a } = Astro.props;
+const heading = a.format === 'objects' ? 'If you want one' : 'If you go';
+---
+
+{offers.length > 0 && (
+  <aside class="offers" aria-labelledby="offers-h" data-view="offer_view" data-t={a.slug}>
+    <h2 id="offers-h" class="sm">
+      {heading}
+    </h2>
+    <ul>
+      {offers.map((o) => (
+        <li>
+          <a
+            href={subIdUrl(o.url, o.subIdParam, a.slug)}
+            rel={o.affiliate ? 'sponsored nofollow noopener' : 'noopener'}
+            target="_blank"
+            data-e="offer_click"
+            data-t={o.slug}
+          >
+            {o.title}
+          </a>
+          {o.affiliate && <span class="sm"> Affiliate link</span>}
+          <p>{o.reason}</p>
+        </li>
+      ))}
+    </ul>
+  </aside>
+)}
+<style>
+  .offers {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-weight: 400;
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  li a {
+    font-size: 20px;
+    border-bottom: 1px solid var(--ink);
+  }
+  li p {
+    margin: 4px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--usu);
+  }
+</style>
