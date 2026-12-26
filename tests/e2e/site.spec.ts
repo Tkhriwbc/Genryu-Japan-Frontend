@@ -85,7 +85,7 @@ for (const [name, w] of [
         await page.emulateMedia({ colorScheme: scheme });
         await page.goto(u);
         const r = await new AxeBuilder({ page: page as any })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
         expect(
           r.violations

@@ -6,7 +6,7 @@ const active = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 <header class="hdr">
   <div class="hd">
-    <a class="logo" href="/" aria-label="Genryu Japan — home"><b lang="ja" class="ja">源流</b><span>Genryu Japan</span></a>
+    <a class="logo" href="/" aria-label="源流 Genryu Japan — home"><b lang="ja" class="ja">源流</b><span>Genryu Japan</span></a>
     <nav class="gnav" aria-label="Main">
       {NAV.map((n) => <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>({n.label})</a>)}
     </nav>
