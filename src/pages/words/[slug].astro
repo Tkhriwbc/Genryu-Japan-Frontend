@@ -128,6 +128,8 @@ const schema = {
   .word {
     display: grid;
     gap: 48px;
+    /* 用例や地名に、区切りのない長い英字が入っても、横にはみ出さない */
+    overflow-wrap: anywhere;
   }
   header {
     min-width: 0;
