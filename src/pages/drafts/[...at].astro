@@ -1,0 +1,118 @@
+---
+/** 確認用サイトだけにあるページ。1つのPRの下書きを、読者に見える文のまま、まとめて読む（公開サイトには作らない） */
+import Base from '../../layouts/Base.astro';
+import ArticleView from '../../components/ArticleView.astro';
+import Words from '../../components/Words.astro';
+import Offers from '../../components/Offers.astro';
+import { type Article, type DraftPage, type Row, draftMark, draftPages, hasPage, viewOf } from '../../lib/content';
+
+export function getStaticPaths() {
+  return draftPages().flatMap((page) => [
+    { params: { at: page.id }, props: { page, article: null } },
+    ...page.touched.map((article) => ({ params: { at: `${page.id}/${article.slug}` }, props: { page, article } })),
+  ]);
+}
+const { page, article } = Astro.props as { page: DraftPage; article: Article | null };
+const v = viewOf(page),
+  of = (kind: string): Row[] => page.rows.filter((r) => r.kind === kind);
+const KIND: Record<string, string> = {
+  article: '記事',
+  term: '用語',
+  thread: 'Thread',
+  partner: '提携先',
+  offer: '提携リンク',
+  product: '商品',
+};
+const words = of('term').flatMap((r) =>
+  r.payload.senses.length
+    ? r.payload.senses.map((s: { key: string }) => ({ slug: r.payload.slug, sense: s.key }))
+    : [{ slug: r.payload.slug, sense: null }],
+);
+const offers = of('offer').map((r) => ({ p: r.payload }));
+const sample = { slug: 'preview', format: 'field-notes' } as Article;
+---
+
+{article ? (
+  <ArticleView article={article} as={page} />
+) : (
+  <Base title={`下書き ${page.id}`} draft={draftMark(page)} noIndex>
+    <section class="section drafts" lang="ja">
+      <h1>{draftMark(page)}</h1>
+      <h2>変わるもの</h2>
+      <ul>
+        {page.rows.map((r) => (
+          <li>
+            {KIND[r.kind]}:{' '}
+            {hasPage(r) ? (
+              <a href={r.path!}>{r.payload.title ?? r.payload.romaji}</a>
+            ) : (
+              <b>{r.payload.title ?? r.payload.romaji ?? r.payload.name}</b>
+            )}
+            {!hasPage(r) && '（個別ページはない。下で読む）'}
+          </li>
+        ))}
+      </ul>
+      {page.touched.length > 0 && (
+        <Fragment>
+          <h2>見え方が変わる、公開中の記事</h2>
+          <ul>
+            {page.touched.map((a) => (
+              <li>
+                <a href={`/drafts/${page.id}/${a.slug}`}>{a.title}</a>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      )}
+      {of('partner').map(({ payload: p }) => (
+        <p>
+          提携先 {p.name}: 契約 {p.contract}、リンク先として許すホスト {p.allowedHosts.join('、')}
+        </p>
+      ))}
+      {offers.map(({ p }) => (
+        <p>
+          提携リンク {p.title}: 状態 {p.status}、報酬 {p.relationship === 'affiliate' ? 'あり' : 'なし'}、行き先 {p.url}
+        </p>
+      ))}
+    </section>
+    {words.length > 0 && (
+      <section class="section">
+        <Words used={words} terms={v.terms} />
+      </section>
+    )}
+    {offers.length > 0 && (
+      <section class="section">
+        <Offers
+          article={sample}
+          offers={offers.map(({ p }) => ({
+            slug: p.slug,
+            title: p.title,
+            url: p.url,
+            reason: p.reason,
+            affiliate: p.relationship === 'affiliate',
+            partner: p.partner,
+            subIdParam: null,
+          }))}
+        />
+      </section>
+    )}
+  </Base>
+)}
+<style>
+  .drafts h1,
+  .drafts h2 {
+    font-weight: 400;
+    margin: 0 0 12px;
+  }
+  .drafts h2 {
+    margin-top: 32px;
+    font-size: 23px;
+  }
+  .drafts a {
+    border-bottom: 1px solid var(--line);
+  }
+  .drafts p {
+    margin: 12px 0 0;
+    overflow-wrap: anywhere;
+  }
+</style>

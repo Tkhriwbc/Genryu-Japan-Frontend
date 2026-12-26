@@ -1,9 +1,27 @@
 ---
-/** 画像があれば表示、なければ仮置きのグレー面（ラベル付き） */
+/** 画像。ないときは何も出さない（灰色の仮置きを本番に出さない） */
 import type { Image } from '../lib/content';
-interface Props { image?: Image | null; label?: string; class?: string; eager?: boolean }
-const { image, label = '', class: cls = '', eager = false } = Astro.props;
+interface Props {
+  image?: Image | null;
+  class?: string;
+  eager?: boolean;
+  sizes?: string;
+}
+const { image, class: cls = '', eager = false, sizes = '100vw' } = Astro.props;
 ---
-<div class:list={['ph', cls]} data-label={image ? undefined : label}>{image && (
-  <img src={image.url} alt={image.alt} width={image.width} height={image.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
-)}</div>
+
+{image && (
+  <div class:list={['ph', cls]}>
+    <img
+      src={image.url}
+      srcset={image.srcset}
+      sizes={sizes}
+      alt={image.alt}
+      width={image.width}
+      height={image.height}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+    />
+  </div>
+)}

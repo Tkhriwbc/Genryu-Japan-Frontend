@@ -16,17 +16,17 @@ const { category: c, articles } = Astro.props as { category: (typeof CATEGORIES)
 const primary = articles.filter((a) => a.category === c.slug);
 const secondary = articles.filter((a) => a.category !== c.slug);
 ---
-<Base title={c.name} description={c.description}>
+<Base title={c.name} description={c.description} noIndex={articles.length === 0}>
   <section class="section">
     <div class="sec-hd"><span lang="ja" class="kicker">{c.ja}</span><h1>{c.name}</h1><p class="lead">{c.description}</p></div>
-    {primary.length > 0 ? <div class="rows">{primary.map((a) => <ArticleRow article={a} excerpt />)}</div> : <p class="muted">Nothing on this shelf yet.</p>}
+    {primary.length > 0 ? <div class="rows">{primary.map((a) => <ArticleRow article={a} excerpt />)}</div> : <p class="muted">Nothing on this shelf yet. The Journal has everything we have published so far.</p>}
     {secondary.length > 0 && (
       <>
         <h2 class="sm also">Also touching on {c.name}</h2>
         <div class="rows">{secondary.map((a) => <ArticleRow article={a} />)}</div>
       </>
     )}
-    <a class="more" href="/shelves">All shelves</a>
+    <p class="links-inline"><a class="more" href="/shelves">All shelves</a><a class="more" href="/articles">Journal</a></p>
   </section>
 </Base>
 
