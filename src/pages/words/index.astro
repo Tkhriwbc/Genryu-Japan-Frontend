@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import { terms } from '../../lib/content';
+import { termLabel } from '../../lib/markdown';
+const KINDS: Record<string, string> = {
+  concept: 'Ideas',
+  expression: 'Expressions',
+  history: 'History',
+  place: 'Places',
+  person: 'People',
+  organization: 'Institutions',
+  work: 'Works',
+  object: 'Things',
+  event: 'Occasions',
+};
+const all = [...terms.values()].sort((a, b) => termLabel(a).localeCompare(termLabel(b), 'en'));
+const groups = Object.entries(KINDS)
+  .map(([k, label]) => ({ k, label, list: all.filter((t) => t.termKind === k) }))
+  .filter((g) => g.list.length);
+---
+
+<Base
+  title="Words"
+  description="Japanese words that open a door — explained in the context where you meet them."
+  noIndex={all.length < 12}
+>
+  <section class="section">
+    <div class="sec-hd">
+      <span lang="ja" class="kicker">
+        ことば
+      </span>
+      <h1>Words</h1>
+      <p class="lead">
+        Not a dictionary. These are the words our pieces turn on, explained where translation runs out.
+      </p>
+    </div>
+    {groups.map((g) => (
+      <section class="g" aria-labelledby={`g-${g.k}`}>
+        <h2 id={`g-${g.k}`}>{g.label}</h2>
+        <ul>
+          {g.list.map((t) => (
+            <li>
+              {t.url ? (
+                <a class="t" href={t.url} data-e="term_view" data-t={t.slug}>
+                  <span class="r">{t.loanword ? termLabel(t) : <i lang="ja-Latn">{t.romaji}</i>}</span>
+                  <span lang="ja" class="ja">
+                    {t.ja}
+                  </span>
+                </a>
+              ) : (
+                <span class="t">
+                  <span class="r">{t.loanword ? termLabel(t) : <i lang="ja-Latn">{t.romaji}</i>}</span>
+                  <span lang="ja" class="ja">
+                    {t.ja}
+                  </span>
+                </span>
+              )}
+              <span class="gl">{t.gloss}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+</Base>
+<style>
+  .g {
+    border-top: 1px solid var(--ink);
+    padding: 14px 0 48px;
+    display: grid;
+    gap: 8px 4vw;
+  }
+  .g h2 {
+    margin: 0;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 24px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    gap: 0 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .t {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    min-width: 0;
+  }
+  .r {
+    font-size: 23px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .t .ja {
+    font-size: 16px;
+    color: var(--usu);
+    overflow-wrap: anywhere;
+  }
+  a.t .r {
+    border-bottom: 1px solid var(--line);
+  }
+  a.t:hover .r {
+    border-color: var(--ink);
+  }
+  .gl {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--usu);
+  }
+  @media (min-width: 900px) {
+    .g {
+      grid-template-columns: 12rem 1fr;
+    }
+    li {
+      grid-template-columns: 5fr 6fr;
+      align-items: baseline;
+    }
+  }
+</style>
