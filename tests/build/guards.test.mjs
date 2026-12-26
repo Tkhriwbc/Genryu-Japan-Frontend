@@ -188,8 +188,18 @@ const emptied = (sign = () => true) => {
     });
   const before = (extra = {}) => {
     const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'm-')), 'manifest.json');
-    const m = { schemaVersion: '1', view: 'published', snapshotAt: '2026-01-01T00:00:00.000Z' };
-    fs.writeFileSync(f, JSON.stringify({ ...m, paths: { ...paths, ...extra } }));
+    const allPaths = { ...paths, ...extra };
+    const zero = `sha256:${'0'.repeat(64)}`;
+    const m = {
+      schemaVersion: '1',
+      view: 'published',
+      builtAt: '2026-01-01T00:00:00.000Z',
+      snapshotAt: '2026-01-01T00:00:00.000Z',
+      snapshotHash: zero,
+      items: Object.fromEntries(Object.keys(allPaths).map((k) => [k, zero])),
+      hashes: [],
+    };
+    fs.writeFileSync(f, JSON.stringify({ ...m, paths: allPaths }));
     return { PREVIOUS_MANIFEST: f };
   };
   return { env, before };
@@ -358,3 +368,20 @@ test(
     assert.doesNotMatch(b.html('/guides/sample-guide-soon'), /After you buy|href="\/legal" *>Legal notice<\/a><\/p>/);
   },
 );
+test('BLD-34 前の版の一覧が契約に合わない・公開済み記事のパスを照合できないときは止める', () => {
+  const valid = JSON.parse(fs.readFileSync(`${F}/manifest.previous.json`, 'utf8'));
+  const write = (v) => {
+    const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'm-')), 'manifest.json');
+    fs.writeFileSync(f, typeof v === 'string' ? v : JSON.stringify(v));
+    return f;
+  };
+  const lost = { CONTENT_FIXTURE: `${F}/snapshot.lost-article.json` };
+  for (const bad of [
+    { ...valid, paths: [] },
+    { ...valid, paths: {} },
+    { ...valid, paths: { ...valid.paths, 'article:art-sample-two:en': 'articles/sample-two' } },
+    { view: 'published', paths: valid.paths },
+    '{broken-json',
+  ])
+    stop({ ...lost, PREVIOUS_MANIFEST: write(bad) }, /MANIFEST_UNREACHABLE/);
+});

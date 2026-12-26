@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
+import { fetchWithRetry, loadPublishedManifest } from './manifest.mjs';
 
 const env = process.env,
   view = env.CONTENT_VIEW || 'published';
@@ -21,25 +22,7 @@ const die = (code, msg) => {
   console.error(`[pull-content] ${code}: ${msg}`);
   process.exit(1);
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function get(url, token) {
-  let last = '';
-  for (let n = 0; n < 4; n++) {
-    if (n) await sleep(Number(env.RETRY_MS ?? 2000) * 2 ** (n - 1));
-    try {
-      const r = await fetch(url, {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (r.ok || r.status === 404) return r;
-      last = `HTTP ${r.status}`;
-      if (r.status === 401 || r.status === 403) break;
-    } catch (e) {
-      last = e.message;
-    }
-  }
-  throw new Error(last);
-}
+const get = (url, token) => fetchWithRetry(url, { token });
 const base = env.GENRYU_CMS_URL?.replace(/\/$/, '') + '/api/genryu/v1';
 
 // 1. スナップショット
@@ -76,12 +59,9 @@ for (const x of snap.excluded ?? []) console.log(`[pull-content] 出せない下
 if (view === 'published' && !first) {
   const from = env.PREVIOUS_MANIFEST || (env.SITE_URL ? `${env.SITE_URL.replace(/\/$/, '')}/build-manifest.json` : '');
   const hint = '初めて切り替えるときだけ FIRST_DEPLOY=true にする';
-  let prev = null;
-  if (/^https?:/.test(from)) {
-    const r = await get(from).catch((e) => die('MANIFEST_UNREACHABLE', `前の版の一覧に接続できない: ${e.message}`));
-    prev = r.ok ? await r.json().catch(() => null) : null;
-  } else if (from && fs.existsSync(from)) prev = JSON.parse(fs.readFileSync(from, 'utf8'));
-  if (prev?.view !== 'published' || !prev.paths) die('MANIFEST_UNREACHABLE', `前の版の一覧が読めない。${hint}`);
+  const loaded = await loadPublishedManifest(from);
+  if (!loaded.ok) die('MANIFEST_UNREACHABLE', `前の版の一覧が読めない（${loaded.reason}）。${hint}`);
+  const prev = loaded.manifest;
   const now = new Set(items.map((i) => `${i.kind}:${i.externalId}:${i.locale}`)),
     alive = new Set(items.map((i) => i.path)); // 別の項目が同じURLを引き継いだ
   const lost = Object.entries(prev.paths).filter(([k, p]) => !now.has(k) && !retired.has(k) && !alive.has(p));
