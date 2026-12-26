@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import Img from '../../components/Img.astro';
+import { price, visibleProducts } from '../../lib/content';
+const order = { 'on-sale': 0, 'coming-soon': 1, paused: 2, ended: 3 } as const;
+const list = [...visibleProducts].sort((a, b) => order[a.status] - order[b.status] || a.title.localeCompare(b.title));
+---
+
+<Base
+  title="Guides"
+  description="Small, careful guides you can keep on your phone — made from the same research as our articles."
+  noIndex={!list.some((p) => p.status === 'on-sale')}
+>
+  <section class="section">
+    <div class="sec-hd">
+      <span lang="ja" class="kicker">
+        手引き
+      </span>
+      <h1>Guides</h1>
+      <p class="lead">Small things to carry. Each one answers a question our articles raise but cannot finish.</p>
+    </div>
+    {list.length === 0 && (
+      <p class="muted">
+        Nothing for sale yet. Everything we have is free to read in the <a href="/articles">Journal</a>.
+      </p>
+    )}
+    <div class="list">
+      {list.map((p) => (
+        <a class:list={['g', { noimg: !p.cover }]} href={p.url} data-e="product_click" data-t={p.slug}>
+          <Img image={p.cover} sizes="(min-width: 900px) 260px, 40vw" />
+          <div>
+            <span class="sm">
+              {p.status === 'on-sale'
+                ? p.fileFormat
+                : p.status === 'coming-soon'
+                  ? 'In preparation'
+                  : 'Not available right now'}
+            </span>
+            <h2>{p.title}</h2>
+            <p>{p.subtitle}</p>
+            {p.status === 'on-sale' && p.priceUsdCents && <p class="pr">{price(p.priceUsdCents)}</p>}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .list {
+    border-top: 1px solid var(--line);
+  }
+  .g {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 24px;
+    padding: 32px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .g.noimg {
+    grid-template-columns: 1fr;
+  }
+  .g :global(.ph) {
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--line);
+  }
+  h2 {
+    margin: 6px 0 4px;
+    font-weight: 400;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.1;
+  }
+  .g:hover h2 {
+    color: var(--usu);
+  }
+  .g p {
+    margin: 0;
+    color: var(--usu);
+  }
+  .g .pr {
+    margin-top: 12px;
+    color: var(--ink);
+    font-size: 20px;
+  }
+  @media (min-width: 900px) {
+    .g {
+      grid-template-columns: 260px 1fr;
+      gap: 5vw;
+    }
+  }
+</style>

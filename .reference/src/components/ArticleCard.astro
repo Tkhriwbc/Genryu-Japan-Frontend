@@ -1,0 +1,37 @@
+---
+import { type Article, draftMark } from '../lib/content';
+import { articleUrl, categoryName, formatLabel, threadUrl } from '../lib/site';
+import Img from './Img.astro';
+interface Props {
+  article: Article;
+  showThread?: boolean;
+}
+const { article: a, showThread = true } = Astro.props;
+const url = articleUrl(a);
+---
+
+<article class:list={['card', { noimg: !a.image }]}>
+  {a.image && (
+    <a href={url} tabindex="-1" aria-hidden="true">
+      <Img image={a.image} sizes="(min-width: 1100px) 28vw, (min-width: 700px) 44vw, 90vw" />
+    </a>
+  )}
+  <div class="meta">
+    <b>{categoryName(a.category)}</b>
+    <span class="sm">
+      {formatLabel(a.format)}
+      {draftMark(a) && <span lang="ja"> · {draftMark(a)}</span>}
+    </span>
+  </div>
+  <h3>
+    <a href={url} data-e="related_click" data-t={a.slug}>
+      {a.title}
+    </a>
+  </h3>
+  <p>{a.excerpt}</p>
+  {showThread && a.thread && (
+    <p class="thread">
+      Thread — <a href={threadUrl(a.thread.slug)}>{a.thread.title}</a>
+    </p>
+  )}
+</article>

@@ -1,0 +1,24 @@
+---
+/** /legal。売主の表示が決まり、販売中の商品があるときだけ作る（仕様G-6） */
+import Base from '../layouts/Base.astro';
+import { products } from '../lib/content';
+
+export function getStaticPaths() {
+  return products.some((p) => p.status === 'on-sale') ? [{ params: { legal: 'legal' } }] : [];
+}
+---
+<Base title="Legal notice" description="Seller information for digital guides sold by Genryu Japan." noIndex>
+  <section class="section">
+    <div class="sec-hd"><span lang="ja" class="kicker">販売に関する表示</span><h1>Legal notice</h1></div>
+    <div class="legal">
+      <p class="muted">Prototype. The entries below are decided with a professional before the first sale. Nothing here is a real seller record.</p>
+      <h2>Seller</h2><p>To be decided</p>
+      <h2>Address and telephone</h2><p>To be decided (shown here, or provided without delay on request)</p>
+      <h2>Price and other costs</h2><p>Shown on each guide page. Tax, where it applies, is added at checkout.</p>
+      <h2>Payment</h2><p>At the time of purchase, by the methods shown at checkout.</p>
+      <h2>Delivery</h2><p>A download link is sent by email straight after payment.</p>
+      <h2>Returns and refunds</h2><p>Within 14 days of purchase, on request.</p>
+      <h2>What you need</h2><p>A device that opens PDF files.</p>
+    </div>
+  </section>
+</Base>

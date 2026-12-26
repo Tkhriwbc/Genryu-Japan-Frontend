@@ -8,3 +8,9 @@ dist/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+.cache/
+.content/
+public/img/
+public/fonts/
+public/_redirects

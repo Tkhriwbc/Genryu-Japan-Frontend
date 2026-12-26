@@ -1,0 +1,45 @@
+---
+import { price, type Product } from '../lib/content';
+interface Props {
+  product: Product;
+  /** 案内を置いた記事。トップに置いたときは書かない */
+  from?: string;
+}
+const { product: p, from } = Astro.props;
+---
+
+<aside class="pn" aria-label="From Genryu">
+  <span class="sm">From the same source</span>
+  <a href={from ? `${p.url}#from=${from}` : p.url} data-e="product_click" data-t={p.slug}>
+    <b>{p.title}</b>
+    <span>{p.subtitle}</span>
+  </a>
+  <span class="sm">
+    {p.status === 'on-sale' && p.priceUsdCents ? `${price(p.priceUsdCents)} · ${p.fileFormat}` : 'In preparation'}
+  </span>
+</aside>
+<style>
+  .pn {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 18px 0;
+    display: grid;
+    gap: 4px;
+  }
+  a {
+    display: grid;
+  }
+  a b {
+    font-weight: 400;
+    font-style: italic;
+    font-size: 26px;
+    line-height: 1.25;
+  }
+  a span {
+    color: var(--usu);
+    font-size: 17px;
+  }
+  a:hover b {
+    color: var(--usu);
+  }
+</style>

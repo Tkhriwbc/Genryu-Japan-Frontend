@@ -1,22 +1,24 @@
 ---
-import { NAV } from '../lib/site';
-const path = Astro.url.pathname;
+import { NAV } from '../lib/content';
+import { cleanPath } from '../lib/site';
+const path = cleanPath(Astro.url.pathname);
 const active = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 <header class="hdr">
   <div class="hd">
-    <a class="logo" href="/" aria-label="Genryu Japan — home"><b lang="ja" class="ja">源流</b><span>Genryu Japan</span></a>
+    <a class="logo" href="/" aria-label="源流 Genryu Japan — home"><b lang="ja" class="ja">源流</b><span>Genryu Japan</span></a>
     <nav class="gnav" aria-label="Main">
       {NAV.map((n) => <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>({n.label})</a>)}
     </nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer">(Menu)</button>
   </div>
 </header>
+<noscript><style>.gnav { display: flex !important; flex-wrap: wrap; gap: 4px 16px !important; } .hd .menu-btn { display: none; } .hdr .hd { height: auto; padding-block: 12px; flex-wrap: wrap; }</style></noscript>
 
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+<dialog class="drawer" id="drawer" aria-label="Menu">
   <button class="menu-btn close" type="button">(Close)</button>
   {NAV.map((n) => <a href={n.href}><span>{n.label}</span><span lang="ja" class="ja muted">{n.ja}</span></a>)}
-</div>
+</dialog>
 
 <style>
   .hdr {
@@ -30,8 +32,9 @@ const active = (href: string) => path === href || path.startsWith(`${href}/`);
   .logo span { font-size: 15px; letter-spacing: 0.04em; }
   .gnav { display: none; gap: 22px; font-size: 16px; }
   .gnav a:hover, .gnav a[aria-current] { color: var(--usu); }
-  .menu-btn { background: none; border: 0; color: var(--ink); font: inherit; font-size: 16px; padding: 8px 0; cursor: pointer; }
-  .drawer { position: fixed; inset: 0; z-index: 30; background: var(--paper); padding: 88px var(--side) 40px; overflow: auto; }
+  .menu-btn { background: none; border: 0; color: var(--ink); font: inherit; font-size: 16px; padding: 8px 0; min-height: 44px; min-width: 44px; cursor: pointer; }
+  .drawer { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; border: 0; background: var(--paper); color: var(--ink); padding: 88px var(--side) 40px; overflow: auto; }
+  .drawer::backdrop { background: var(--paper); }
   .drawer a { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--line); padding: 16px 0; font-size: 24px; }
   .drawer a .ja { font-size: 14px; }
   .drawer .close { position: absolute; top: 14px; right: var(--side); }
@@ -39,16 +42,10 @@ const active = (href: string) => path === href || path.startsWith(`${href}/`);
 </style>
 
 <script>
-  const drawer = document.getElementById('drawer')!;
+  const drawer = document.getElementById('drawer') as HTMLDialogElement;
   const open = document.querySelector<HTMLButtonElement>('.hd .menu-btn')!;
-  const set = (o: boolean) => {
-    drawer.hidden = !o;
-    open.setAttribute('aria-expanded', String(o));
-    document.body.style.overflow = o ? 'hidden' : '';
-    if (o) drawer.querySelector<HTMLElement>('.close')?.focus();
-  };
-  open.addEventListener('click', () => set(true));
-  drawer.querySelector('.close')!.addEventListener('click', () => set(false));
-  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) set(false); });
+  open.addEventListener('click', () => { drawer.showModal(); open.setAttribute('aria-expanded', 'true'); });
+  drawer.addEventListener('close', () => open.setAttribute('aria-expanded', 'false'));
+  drawer.querySelector('.close')!.addEventListener('click', () => drawer.close());
+  matchMedia('(min-width: 900px)').addEventListener('change', (e) => { if (e.matches && drawer.open) drawer.close(); });
 </script>

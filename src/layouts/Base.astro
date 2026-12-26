@@ -2,15 +2,11 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
-import { SITE } from '../lib/site';
-import '@fontsource/eb-garamond/400.css';
-import '@fontsource/eb-garamond/400-italic.css';
-import '@fontsource/eb-garamond/600.css';
-import '@fontsource/zen-old-mincho/400.css';
-import '@fontsource/zen-old-mincho/600.css';
-import '@fontsource/zen-old-mincho/900.css';
+import { SITE, cleanPath } from '../lib/site';
+import { DRAFTS, VIEW } from '../lib/content';
 import '../styles/fonts.css';
 import '../styles/global.css';
+import '../styles/extra.css';
 
 interface Props {
   title?: string;
@@ -19,12 +15,16 @@ interface Props {
   type?: 'website' | 'article';
   noIndex?: boolean;
   schema?: unknown;
+  /** 確認用サイトの個別ページだけ。どのPRの下書きか。公開中の版なら空 */
+  draft?: string;
 }
 
-const { title, description = SITE.description, image, type = 'website', noIndex = false, schema } = Astro.props;
+const { title, description = SITE.description, image, type = 'website', noIndex = false, schema, draft } = Astro.props;
 const fullTitle = title ? `${title} — ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
-const ogImage = image;
+const canonical = Astro.site ? new URL(cleanPath(Astro.url.pathname), Astro.site).toString() : undefined;
+const ogImage = new URL(image ?? '/images/site/og.jpg', Astro.site).toString();
+const builtAt = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' }).slice(5, 16);
+const hidden = noIndex || VIEW === 'preview';
 ---
 <!doctype html>
 <html lang="en">
@@ -34,7 +34,8 @@ const ogImage = image;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    {noIndex && <meta name="robots" content="noindex" />}
+    {hidden && <meta name="robots" content="noindex" />}
+    <link rel="preload" href="/fonts/ebg-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -43,15 +44,27 @@ const ogImage = image;
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
     {canonical && <meta property="og:url" content={canonical} />}
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
     {schema && <SchemaOrg schema={schema} />}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    {VIEW === 'preview' && (
+      <p class="preview-bar" style="margin:0" lang="ja">
+        確認用（非公開）・{builtAt} ・{draft
+          ? `${draft} の画面。公開中の内容とこのPRの分だけで作ってある`
+          : draft === ''
+            ? '公開中の版の画面'
+            : DRAFTS.length
+              ? `一覧には複数の下書きが入っている（${DRAFTS.join('、')}）`
+              : '下書きはない'}
+      </p>
+    )}
     <Header />
     <main id="main"><slot /></main>
     <Footer />
+    <script>import '../scripts/track';</script>
   </body>
 </html>

@@ -1,0 +1,273 @@
+---
+/**
+ * トップページ＝編集部が組んだ「最新号」
+ * スクロールするほど Culture → Society → Person → Inner Life へ近づく（Layer は表示しない）
+ *   Editor's Pick（Layer 1中心）→ Journal / Current Thread（1〜2）→ Field Notes（2〜3）→ From the Editor（3〜4）
+ * 記事が無いセクションは出さない。
+ */
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import ArticleRow from '../components/ArticleRow.astro';
+import Img from '../components/Img.astro';
+import fs from 'node:fs';
+import ShelfList from '../components/ShelfList.astro';
+import ProductNote from '../components/ProductNote.astro';
+import { byFormat, getArticles, getCurrentThread, products } from '../lib/content';
+import { articleUrl, categoryName, threadUrl } from '../lib/site';
+
+const all = await getArticles();
+const current = await getCurrentThread();
+
+const reading = all.filter((a) => a.format !== 'essay');
+
+// Editor's Pick：editorialPick を最大6。3本未満なら Layer 1 の読み物で補う
+const readable = reading.filter((a) => ['journal', 'notes', 'deep-dive'].includes(a.format));
+const picked = readable.filter((a) => a.editorialPick).slice(0, 6);
+// 記事が少ないうちは3本。12本以上あり、Pickが6本そろったら6本
+const target = reading.length >= 12 && picked.length === 6 ? 6 : 3;
+const picks = [...picked, ...readable.filter((a) => !a.editorialPick && a.layer === 1)].slice(0, target);
+const used = new Set(picks.map((a) => a.slug));
+
+// Deep Dive：Pickに出ていないものから1本
+const deeps = byFormat(all, 'deep-dive').filter((a) => !used.has(a.slug));
+const deep = deeps.find((a) => a.editorialPick) ?? deeps[0];
+const onSale = products.find((p) => p.status === 'on-sale') ?? null;
+/** 記事ではない固定の画像。ファイルがなければ出さない */
+const siteImg = (n: string) => (fs.existsSync(`public/images/site/${n}.webp`) ? `/images/site/${n}.webp` : null);
+const marks = ['brush', 'washi', 'sumi'].map(siteImg).filter(Boolean) as string[];
+
+// Journal：Pick・Deep Diveに出ていないLayer 1〜2の新着を4本まで。トップで同じ記事を二度カードにしない
+const journal = reading.filter((a) => a.layer <= 2 && ['journal', 'notes'].includes(a.format) && !used.has(a.slug) && a.slug !== deep?.slug).slice(0, 4);
+
+const fieldNotes = byFormat(all, 'field-notes').slice(0, 3);
+const essays = byFormat(all, 'essay').slice(0, 2);
+const objects = byFormat(all, 'objects').slice(0, 4);
+---
+<Base>
+  <Hero lead={picks[0] ? { title: picks[0].title, href: articleUrl(picks[0]) } : null} />
+
+  <nav class="side-index" aria-label="On this page">
+    {[
+      ['#pick', 'Editor’s Pick', picks.length > 0],
+      ['#concept', 'Concept', true],
+      ['#journal', 'Journal', Boolean(current || journal.length)],
+      ['#deep', 'Deep Dive', Boolean(deep)],
+      ['#field', 'Field Notes', fieldNotes.length > 0],
+      ['#essay', 'From the Editor', essays.length > 0],
+      ['#objects', 'Objects', objects.length > 0],
+      ['#index', 'Index', true],
+    ].filter(([, , on]) => on).map(([href, label]) => <a href={href as string}>{label}</a>)}
+  </nav>
+
+  {picks.length > 0 && (
+    <section class="section" id="pick">
+      <div class="sec-hd">
+        <span lang="ja" class="kicker">今号の源流</span>
+        <h2>Editor’s Pick</h2>
+        <p class="lead">What we most want you to read this season.</p>
+      </div>
+      <div class="grid-3">{picks.map((a) => <ArticleCard article={a} />)}</div>
+    </section>
+  )}
+
+  <section class="section ruled concept" id="concept">
+    <p lang="ja" class="catch ja">すべての流れには、源がある。</p>
+    <div>
+      <div class="sec-hd" style="margin-bottom:28px"><span lang="ja" class="kicker">源流とは</span><h2>Concept</h2></div>
+      <h3>Where Culture<br />Finds Its Source.</h3>
+      <p>Temples, kimono and sushi are the river mouth of Japanese culture. Upstream run quieter things: ways of seeing, ways of using the hands, ways of handling silence.</p>
+      <p>Genryu is a magazine that travels upstream. Easy to browse — but connected in ways that are not ordinary, and the further you read, the closer you come to the people inside the culture.</p>
+      <a class="more" href="/about">About Genryu</a>
+    </div>
+    {siteImg('concept') && <div class="ph"><img src={siteImg('concept')!} alt="" loading="lazy" /></div>}
+  </section>
+
+  <section class="section statement">
+    {marks.length === 3 && <div class="imgs" aria-hidden="true">{marks.map((m) => <div class="ph"><img src={m} alt="" loading="lazy" /></div>)}</div>}
+    <div>
+      <p lang="ja" class="big ja">ひと筆の線にも、<br />千年分の<br />流れがある。</p>
+      <p class="it muted">Every brushstroke carries<br />a thousand years of flow.</p>
+    </div>
+  </section>
+
+  {(current || journal.length > 0) && (
+    <section class="section ruled" id="journal">
+      <div class="sec-hd"><span lang="ja" class="kicker">記事とスレッド</span><h2>Journal</h2></div>
+      <div class="current">
+        {current && (
+          <div class="thread-box">
+            <span class="sm">Current Thread</span>
+            <h3>{current.title}</h3>
+            {current.question && <p class="q">{current.question}</p>}
+            <ol>
+              {current.articles.map((a) => <li><a href={articleUrl(a)}>{a.title}</a></li>)}
+            </ol>
+            <a class="more" href={threadUrl(current.slug)}>Follow this thread</a>
+          </div>
+        )}
+        <div>
+          {journal.length > 0 && <div class="rows">{journal.map((a) => <ArticleRow article={a} />)}</div>}
+          <a class="more" href="/articles">All articles</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {deep && (
+    <section class="section ruled deep" id="deep">
+      <a href={articleUrl(deep)} tabindex="-1" aria-hidden="true"><Img image={deep.image} /></a>
+      <div>
+        <span class="sm">Deep Dive / {categoryName(deep.category)}{deep.readingTime ? ` / ${deep.readingTime} min` : ''}</span>
+        <h3><a href={articleUrl(deep)}>{deep.title}</a></h3>
+        {deep.excerpt && <p>{deep.excerpt}</p>}
+        <a class="more" href={articleUrl(deep)}>Read the feature</a>
+      </div>
+    </section>
+  )}
+
+  {fieldNotes.length > 0 && (
+    <section class="section" id="field">
+      <div class="sec-hd"><span lang="ja" class="kicker">歩いて、見たもの</span><h2>Field Notes</h2></div>
+      <div class="notes-row">
+        {fieldNotes.map((a) => (
+          <a class="note" href={articleUrl(a)}>
+            <Img image={a.image} />
+            <h3>{a.title}</h3>
+            {a.excerpt && <p>{a.excerpt}</p>}
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {essays.length > 0 && (
+    <section class="section ruled essay" id="essay">
+      <div class="sec-hd"><span lang="ja" class="kicker">編集人より</span><h2>From the Editor</h2></div>
+      <div class="essay-wrap">
+        <p lang="ja" class="quote ja">ひとりの目から、<br />日本を見る。</p>
+        <div>
+          {essays.map((a) => (
+            <article class="e-item">
+              <span class="sm">Essay / {categoryName(a.category)}</span>
+              <h3><a href={articleUrl(a)}>{a.title}</a></h3>
+              {a.excerpt && <p>{a.excerpt}</p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {objects.length > 0 && (
+    <section class="section ruled" id="objects">
+      <div class="sec-hd"><span lang="ja" class="kicker">手元に置く日本</span><h2>Objects</h2><p class="lead">Things worth reading closely.</p></div>
+      <div class="objects">
+        {objects.map((a) => (
+          <a class="obj" href={articleUrl(a)}>
+            <Img image={a.image} />
+            <h3>{a.title}</h3>
+            {a.excerpt && <p>{a.excerpt}</p>}
+          </a>
+        ))}
+      </div>
+      <a class="more" href="/objects">All objects</a>
+    </section>
+  )}
+
+  {onSale && <section class="section ruled"><div class="guide"><ProductNote product={onSale} /></div></section>}
+
+  <section class="section interlude">
+    <p lang="ja" class="ja">表は静かに、<br />奥は深く。</p>
+    <p class="it muted">Quiet on the surface. Deep at the source.</p>
+  </section>
+
+  <section class="section ruled" id="index">
+    <div class="sec-hd"><span lang="ja" class="kicker">棚から探す</span><h2>Index</h2></div>
+    <ShelfList />
+  </section>
+</Base>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.side-index a')];
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      if (e.isIntersecting) links.forEach((l) => l.classList.toggle('on', l.hash === `#${e.target.id}`));
+    }),
+    { rootMargin: '-45% 0px -50% 0px' }
+  );
+  links.forEach((l) => { const t = document.querySelector(l.hash); if (t) io.observe(t); });
+</script>
+
+<style>
+  .side-index { display: none; }
+  @media (min-width: 1280px) {
+    .side-index { display: block; position: fixed; left: 24px; top: 50%; transform: translateY(-50%); z-index: 10; font-size: 13px; line-height: 2.2; }
+    .side-index a { display: block; color: var(--usu); }
+    .side-index a:global(.on) { color: var(--ink); }
+    .side-index a:global(.on)::before { content: ''; display: inline-block; width: 14px; height: 1px; background: var(--ink); vertical-align: middle; margin-right: 8px; }
+  }
+  .concept { display: grid; gap: 48px; }
+  .concept > .ph { aspect-ratio: 3 / 4; max-width: 520px; }
+  .concept h3 { margin: 0 0 24px; font-weight: 400; font-size: clamp(32px, 4.6vw, 54px); line-height: 1.12; }
+  .concept p { margin: 0 0 1.2em; max-width: 30em; font-size: 19px; }
+  .concept .catch { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: 0.3em; line-height: 2; height: max-content; }
+  @media (min-width: 960px) { .concept { grid-template-columns: auto 1fr 1fr; align-items: start; gap: 5vw; } }
+
+  .statement { display: grid; gap: 40px; }
+  .statement .imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .statement .imgs .ph { aspect-ratio: 3 / 4; }
+  .statement .imgs .ph:nth-child(2) { margin-top: 20%; }
+  .statement .imgs .ph:nth-child(3) { margin-top: 8%; }
+  .statement .big { margin: 0 0 20px; font-size: clamp(24px, 3.4vw, 40px); font-weight: 600; line-height: 1.9; letter-spacing: 0.12em; }
+  .statement .it { margin: 0; font-size: clamp(18px, 2vw, 23px); }
+  @media (min-width: 900px) { .statement { grid-template-columns: 1fr 1fr; align-items: center; gap: 6vw; } }
+
+  .current { display: grid; gap: 56px; }
+  @media (min-width: 960px) { .current { grid-template-columns: 5fr 6fr; gap: 6vw; align-items: start; } }
+  .thread-box { border: 1px solid var(--line); padding: clamp(24px, 4vw, 44px); }
+  .thread-box h3 { margin: 6px 0 10px; font-weight: 400; font-style: italic; font-size: clamp(34px, 4vw, 48px); line-height: 1.1; }
+  .thread-box .q { margin: 0; color: var(--usu); font-size: 17px; }
+  .thread-box ol { list-style: none; padding: 0; margin: 24px 0 0; counter-reset: t; }
+  .thread-box li { counter-increment: t; display: grid; grid-template-columns: 2.6em 1fr; padding: 12px 0; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.45; }
+  .thread-box li::before { content: counter(t, decimal-leading-zero); color: var(--usu); }
+  .thread-box li a:hover { color: var(--usu); }
+  .thread-box .more { margin-top: 28px; }
+
+  .deep { display: grid; gap: 32px; } .deep:not(:has(.ph)) { grid-template-columns: 1fr !important; }
+  .deep :global(.ph) { aspect-ratio: 16 / 10; }
+  .deep h3 { margin: 10px 0 18px; font-weight: 400; font-size: clamp(36px, 5.2vw, 68px); line-height: 1.05; }
+  .deep h3 a:hover { color: var(--usu); }
+  .deep p { margin: 0; max-width: 30em; font-size: 19px; }
+  @media (min-width: 960px) { .deep { grid-template-columns: 7fr 5fr; align-items: end; gap: 5vw; } }
+
+  .notes-row { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; }
+  @media (min-width: 900px) { .notes-row { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); overflow: visible; gap: 4vw; } }
+  .note { scroll-snap-align: start; }
+  .note :global(.ph) { aspect-ratio: 3 / 4; }
+  .note h3 { margin: 14px 0 4px; font-weight: 400; font-size: 24px; line-height: 1.25; }
+  .note:hover h3 { color: var(--usu); }
+  .note p { margin: 0; font-size: 16px; color: var(--usu); }
+
+  .essay-wrap { display: grid; gap: 48px; }
+  @media (min-width: 960px) { .essay-wrap { grid-template-columns: auto minmax(0, 40em); gap: 8vw; } }
+  .essay .quote { margin: 0; writing-mode: vertical-rl; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; letter-spacing: 0.3em; line-height: 2.1; height: max-content; }
+  .e-item { border-top: 1px solid var(--line); padding: 28px 0; }
+  .e-item h3 { margin: 6px 0 12px; font-weight: 400; font-size: clamp(28px, 3vw, 38px); line-height: 1.2; }
+  .e-item p { margin: 0; font-size: 18px; }
+
+  .objects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 36px 4vw; }
+  @media (min-width: 900px) { .objects { grid-template-columns: repeat(4, 1fr); } }
+  .obj :global(.ph) { aspect-ratio: 1; }
+  .obj h3 { margin: 12px 0 2px; font-weight: 400; font-size: 20px; line-height: 1.3; }
+  .obj:hover h3 { color: var(--usu); }
+  .obj p { margin: 0; font-size: 15px; color: var(--usu); line-height: 1.55; }
+
+  .guide { max-width: var(--read); }
+  .notes-row:has(> :only-child), .objects:has(> :only-child) { grid-template-columns: 1fr; grid-auto-columns: 100%; }
+  @media (min-width: 700px) { .note:only-child, .obj:only-child { display: grid; grid-template-columns: 5fr 7fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 5vw; } .note:only-child > :global(.ph), .obj:only-child > :global(.ph) { grid-row: 1 / -1; aspect-ratio: 4 / 3; } .note:only-child h3, .obj:only-child h3 { grid-row: 2; grid-column: 2; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.12; } .note:only-child p, .obj:only-child p { grid-row: 3; grid-column: 2; max-width: 30em; font-size: 18px; } }
+  .interlude { text-align: center; padding-block: clamp(120px, 18vw, 220px); }
+  .interlude .ja { margin: 0; font-size: clamp(24px, 3.2vw, 38px); font-weight: 600; letter-spacing: 0.3em; line-height: 2; }
+  .interlude .it { margin: 14px 0 0; font-size: clamp(18px, 2vw, 23px); }
+
+</style>

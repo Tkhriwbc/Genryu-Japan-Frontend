@@ -8,8 +8,7 @@ const lenses = [
 const faq = [
   ['What is Genryu Japan?', 'An independent, English-first magazine about Japanese culture, society and everyday life. We start where travel guides stop: with the ideas, histories and habits behind what you see.'],
   ['How is it organized?', 'Seven shelves in the Index let you browse by subject. Threads connect pieces across subjects around a single question. Formats — Journal, Deep Dive, Notes, Field Notes, Essay, Objects — tell you how a piece reads.'],
-  ['How do you use AI?', 'We use AI tools for research support, translation drafts and close looking — for example, comparing vocabulary across languages. Every piece is planned, checked against sources and edited by a person.'],
-  ['Do you run ads?', 'No. Some Objects and Field Notes include affiliate links where a product or booking genuinely follows from the article. They are marked, and they never decide what we write about.'],
+  ['Do you run ads?', 'No display ads. Some pieces carry affiliate links, marked at the top of the page and next to the link. They never decide what we write about.'],
   ['Which languages?', 'English first. Japanese editions of selected pieces will follow.'],
 ];
 ---
@@ -39,6 +38,17 @@ const faq = [
     <span lang="ja" class="seal ja" aria-label="Genryu seal">源流</span>
   </section>
 
+  <section class="section ruled" id="how">
+    <div class="sec-hd"><span lang="ja" class="kicker">つくり方</span><h2>How we work</h2></div>
+    <dl class="how">
+      <div><dt>Choosing</dt><dd>An editor picks the question and writes down why it matters before any research begins.</dd></div>
+      <div><dt>Writing</dt><dd>AI tools help with research, drafting and translation. Each piece says whether AI helped research it or draft it.</dd></div>
+      <div><dt>Checking</dt><dd>Dates, numbers, names and quotations are matched to a source listed at the end. What we could not confirm is softened or cut.</dd></div>
+      <div><dt>First-hand notes</dt><dd>Field Notes and essays describe places and days the editor actually saw. AI does not supply experiences.</dd></div>
+      <div><dt>Corrections</dt><dd>When we get something wrong we fix it, date the change, and say what changed. <a href="/contact">Tell us</a>.</dd></div>
+    </dl>
+  </section>
+
   <section class="section ruled" id="faq">
     <div class="sec-hd"><span lang="ja" class="kicker">よくある質問</span><h2>FAQ</h2></div>
     <div class="faq">
@@ -65,6 +75,8 @@ const faq = [
   .ex { margin: 0; font-size: 17px; color: var(--usu); }
   @media (min-width: 900px) { .lenses { grid-template-columns: repeat(3, 1fr); gap: 4vw; border-top: 0; } .lens { border-top: 1px solid var(--line); border-bottom: 0; } }
   .seal { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 1.5px solid var(--shu); color: var(--shu); font-size: 13px; font-weight: 900; line-height: 1.1; writing-mode: vertical-rl; margin-top: 40px; }
+  .how { margin: 0; max-width: 52rem; border-top: 1px solid var(--line); } .how div { display: grid; gap: 4px; padding: 22px 0; border-bottom: 1px solid var(--line); } .how dt { font-style: italic; font-size: 22px; } .how dd { margin: 0; font-size: 18px; } .how a { border-bottom: 1px solid var(--line); }
+  @media (min-width: 800px) { .how div { grid-template-columns: 12rem 1fr; } }
   .faq { border-top: 1px solid var(--line); max-width: 52rem; }
   details { border-bottom: 1px solid var(--line); }
   summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; position: relative; font-size: 20px; line-height: 1.5; }

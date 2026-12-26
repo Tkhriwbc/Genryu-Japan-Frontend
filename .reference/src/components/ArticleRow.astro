@@ -1,0 +1,22 @@
+---
+import { type Article, draftMark } from '../lib/content';
+import { articleUrl, categoryName, formatLabel } from '../lib/site';
+import Img from './Img.astro';
+interface Props {
+  article: Article;
+  excerpt?: boolean;
+}
+const { article: a, excerpt = false } = Astro.props;
+---
+
+<a class:list={['row', { noimg: !a.image }]} href={articleUrl(a)} data-e="related_click" data-t={a.slug}>
+  <Img image={a.image} sizes="128px" />
+  <div>
+    <span class="sm">
+      {categoryName(a.category)} / {formatLabel(a.format)}
+      {draftMark(a) && <span lang="ja"> · {draftMark(a)}</span>}
+    </span>
+    <h3>{a.title}</h3>
+    {excerpt && <p>{a.excerpt}</p>}
+  </div>
+</a>

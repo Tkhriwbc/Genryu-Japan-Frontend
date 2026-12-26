@@ -1,0 +1,63 @@
+{
+ "schemaVersion": "1",
+ "view": "preview",
+ "generatedAt": "2026-05-01T00:00:00.000Z",
+ "snapshotHash": "sha256:d377ba5dd643e3b96be2254f5f2d2724ef18060957ddcdd04e6df4e784232557",
+ "items": [
+  {
+   "kind": "thread",
+   "externalId": "thread-sample-thread-one",
+   "locale": "en",
+   "hash": "sha256:059fefb24dd5e7cb996b88dc2b1fdfbb22cc2b9b635b4de03980a2cfb1d1f1db",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "slug": "sample-thread-one",
+    "order": 1,
+    "title": "Sample Thread One",
+    "current": true,
+    "question": "What does test question 1 ask, and how long can it be?",
+    "description": "Test description. It explains in two sentences what connects the pieces. This is the second one."
+   },
+   "path": "/threads/sample-thread-one"
+  },
+  {
+   "kind": "thread",
+   "externalId": "thread-sample-thread-three",
+   "locale": "en",
+   "hash": "sha256:287b42e03f5ee30532e5ea4aec17ad72f90d0f789a9dd6da852e2f57b800524e",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "slug": "sample-thread-three",
+    "order": 2,
+    "title": "Sample Thread Three",
+    "current": false,
+    "question": "What does test question 2 ask, and how long can it be?",
+    "description": "Test description. It explains in two sentences what connects the pieces. This is the second one."
+   },
+   "path": "/threads/sample-thread-three"
+  },
+  {
+   "kind": "thread",
+   "externalId": "thread-sample-thread-two",
+   "locale": "en",
+   "hash": "sha256:0206d0244f4f52023a7b2590cd2b1280bd79020c7ff52da6bbac75a5f61f6b3b",
+   "firstPublishedAt": "2026-01-02T03:00:00.000Z",
+   "updatedAt": "2026-01-02T03:00:00.000Z",
+   "payload": {
+    "slug": "sample-thread-two",
+    "order": 3,
+    "title": "Sample Thread Two",
+    "current": false,
+    "question": "What does test question 3 ask, and how long can it be?",
+    "description": "Test description. It explains in two sentences what connects the pieces. This is the second one."
+   },
+   "path": "/threads/sample-thread-two"
+  }
+ ],
+ "assets": [],
+ "redirects": [],
+ "brokenOffers": [],
+ "excluded": []
+}

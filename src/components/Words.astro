@@ -1,0 +1,296 @@
+---
+/** この記事の用語。補足（ポップオーバー）の中身もここから写すので、同じ文を二重に持たない */
+import type { Term } from '../lib/content';
+import { TERM_HOVER } from '../lib/site';
+import { termLabel } from '../lib/markdown';
+interface Props {
+  used: { slug: string; sense: string | null }[];
+  terms: Map<string, Term>;
+}
+const { used, terms } = Astro.props;
+const list = used.map((u) => {
+  const t = terms.get(u.slug)!;
+  const s = t.senses.find((x) => x.key === u.sense);
+  return { id: u.sense ? `${u.slug}--${u.sense}` : u.slug, t, s };
+});
+---
+
+{list.length > 0 && (
+  <>
+    <section class="words" aria-labelledby="words-h">
+      <h2 id="words-h" class="sm">
+        Words in this piece
+      </h2>
+      <dl>
+        {list.map(({ id, t, s }) => (
+          <div id={`w-${id}`} class="w">
+            <dt>
+              <span lang="ja" class="ja k">
+                {t.ja}
+              </span>
+              <span class="r">{t.loanword ? termLabel(t) : <i lang="ja-Latn">{t.romaji}</i>}</span>
+              <span lang="ja" class="ja kn">
+                {t.kana}
+              </span>
+            </dt>
+            <dd>
+              {s ? (
+                <Fragment>
+                  <b>{s.label}.</b> {s.short}
+                </Fragment>
+              ) : (
+                t.short
+              )}
+              {t.url && (
+                <Fragment>
+                  {' '}
+                  <a class="mw" href={t.url} data-e="term_view" data-t={t.slug}>
+                    More on this word
+                  </a>
+                </Fragment>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+    <div
+      id="note"
+      popover="auto"
+      role="dialog"
+      aria-label="Word note"
+      tabindex="-1"
+      data-hover={TERM_HOVER ? '' : undefined}
+    >
+      <div class="in"></div>
+      <button type="button" class="x">
+        Close
+      </button>
+    </div>
+  </>
+)}
+<style is:global>
+  .words {
+    border-top: 1px solid var(--ink);
+    padding-top: 14px;
+  }
+  .words h2 {
+    margin: 0 0 8px;
+    font-weight: 400;
+  }
+  .words dl {
+    margin: 0;
+  }
+  .words .w {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 84px;
+  }
+  .words .w:target {
+    background: var(--ph);
+    box-shadow: 0 0 0 10px var(--ph);
+  }
+  .w dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+  }
+  .w .k {
+    font-size: 21px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .w .r {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+  .w .kn {
+    font-size: 13px;
+    color: var(--usu);
+    overflow-wrap: anywhere;
+  }
+  .w dd {
+    margin: 4px 0 0;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  .w dd b {
+    font-weight: 400;
+    font-style: italic;
+  }
+  .w .mw {
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .prose a.term {
+    border-bottom: 1px dotted var(--usu);
+  }
+  .prose a.term:hover,
+  .prose a.term[aria-expanded='true'] {
+    border-bottom-style: solid;
+    border-color: var(--ink);
+  }
+  .prose .tj {
+    font-size: 0.94em;
+    white-space: nowrap;
+  }
+  #note {
+    margin: 0;
+    inset: auto;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 18px 20px 14px;
+    width: min(320px, calc(100vw - 32px));
+    max-height: 60vh;
+    overflow: auto;
+    position: absolute;
+    font-family: var(--latin);
+  }
+  #note:focus-visible {
+    outline: 0;
+  }
+  #note dl {
+    margin: 0;
+  }
+  #note .x {
+    margin: 10px 0 0;
+    padding: 10px 14px 10px 0;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--usu);
+    cursor: pointer;
+  }
+  @media (max-width: 767px) {
+    #note {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      width: 100%;
+      max-height: 50svh;
+      border-width: 1px 0 0;
+      padding: 20px var(--side) calc(10px + env(safe-area-inset-bottom));
+    }
+    #note .in {
+      max-width: var(--read);
+      margin: 0 auto;
+    }
+    #note .x {
+      display: block;
+    }
+  }
+</style>
+<script>
+  // JavaScriptや popover が使えないときは、リンクのまま下の用語一覧へ移動する
+  const note = document.getElementById('note');
+  if (note && 'showPopover' in note) {
+    const box = note.querySelector<HTMLElement>('.in')!,
+      small = matchMedia('(max-width: 767px)');
+    let from: HTMLAnchorElement | null = null,
+      peek = false, // マウスを重ねて開いている間だけ true。焦点は動かさない
+      again = false, // 開いている語を、もう一度押した
+      timer = 0;
+    const place = () => {
+      if (!from || small.matches) {
+        note.style.left = note.style.top = '';
+        return;
+      }
+      const r = [...from.getClientRects()][0],
+        w = note.offsetWidth,
+        h = note.offsetHeight,
+        gap = 10,
+        edge = 16;
+      const left = Math.min(Math.max(edge, r.left), document.documentElement.clientWidth - w - edge);
+      const below = r.bottom + gap + h <= innerHeight || r.top - gap - h < 0;
+      note.style.left = `${left + scrollX}px`;
+      note.style.top = `${(below ? r.bottom + gap : r.top - gap - h) + scrollY}px`;
+    };
+    /** 重ねて開いた補足だけを、離れてから少し待って閉じる。補足の上へ移ったときは閉じない */
+    const leave = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => peek && !note.matches(':hover') && note.hidePopover(), 250);
+    };
+    note.addEventListener('pointerleave', leave);
+    document.querySelectorAll<HTMLAnchorElement>('a.term').forEach((a) => {
+      a.setAttribute('role', 'button');
+      a.setAttribute('aria-expanded', 'false');
+      a.setAttribute('aria-controls', 'note');
+      // 数えるのは、押して開いたときだけ。マウスが通り過ぎただけのものは、読んだとは言えない
+      const count = () =>
+        document.dispatchEvent(new CustomEvent('genryu:event', { detail: { e: 'term_open', t: a.dataset.term } }));
+      const show = (hover: boolean) => {
+        if (note.matches(':popover-open')) note.hidePopover();
+        from?.setAttribute('aria-expanded', 'false');
+        peek = hover;
+        const src = document.getElementById(`w-${a.dataset.term}`)!;
+        box.innerHTML = `<dl class="w">${src.innerHTML}</dl>`;
+        note.setAttribute('aria-label', a.textContent!.trim());
+        from = a;
+        note.showPopover();
+        a.setAttribute('aria-expanded', 'true');
+        place();
+        if (!hover) note.focus({ preventScroll: true });
+        if (small.matches) {
+          const r = a.getBoundingClientRect(),
+            limit = innerHeight - note.offsetHeight - 24;
+          if (r.bottom > limit)
+            scrollBy({
+              top: r.bottom - limit,
+              behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            });
+        }
+        if (!hover) count();
+      };
+      const open = (e: Event) => {
+        e.preventDefault();
+        clearTimeout(timer);
+        if (again) {
+          again = false;
+          if (note.matches(':popover-open')) note.hidePopover();
+          return;
+        }
+        if (from === a && note.matches(':popover-open')) {
+          // 重ねて開いていたら、そのまま開いた状態に変える。もう一度押すと閉じる
+          if (!peek) return note.hidePopover();
+          peek = false;
+          count();
+          return note.focus({ preventScroll: true });
+        }
+        show(false);
+      };
+      // 補足は、外側を押した時点でブラウザが閉じる。click のときには、開いていたかどうかが分からないので、先に覚えておく
+      a.addEventListener('pointerdown', () => (again = from === a && !peek && note.matches(':popover-open')));
+      a.addEventListener('click', open);
+      if (note.dataset.hover !== undefined && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        a.addEventListener('pointerenter', () => {
+          clearTimeout(timer);
+          if (peek ? from !== a : !note.matches(':popover-open')) timer = window.setTimeout(() => show(true), 350);
+        });
+        a.addEventListener('pointerleave', leave);
+      }
+      a.addEventListener('keydown', (e) => {
+        if (e.key === ' ') open(e);
+      });
+    });
+    note.addEventListener('toggle', (e) => {
+      if ((e as ToggleEvent).newState === 'closed' && from) {
+        const a = from;
+        a.setAttribute('aria-expanded', 'false');
+        if (peek) return void (peek = false);
+        if (note.contains(document.activeElement) || document.activeElement === document.body)
+          a.focus({ preventScroll: true });
+      }
+    });
+    note.querySelector('.x')!.addEventListener('click', () => {
+      note.hidePopover();
+      from?.focus({ preventScroll: true });
+    });
+    addEventListener('resize', place);
+  }
+</script>

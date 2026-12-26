@@ -1,0 +1,14 @@
+# 旧URL（/[locale]/...）→ 新URL（情報設計方針 v1.1 §12）
+/en                       /                        301
+/en/                      /                        301
+/en/articles/:slug        /articles/:slug          301
+/en/category/art          /index/arts              301
+/en/category/travel       /field-notes             301
+/en/category/:slug        /index/:slug             301
+/ja/*                     /                        302
+/es/*                     /                        302
+/fr/*                     /                        302
+/th/*                     /                        302
+/id/*                     /                        302
+/zh/*                     /                        302
+/de/*                     /                        302

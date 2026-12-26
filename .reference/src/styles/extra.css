@@ -1,0 +1,78 @@
+/* global.css への追記分。既存の変数だけを使う */
+.prose figure {
+  margin: 2em 0;
+}
+.prose figure img {
+  margin: 0;
+  width: 100%;
+  height: auto;
+}
+.prose figcaption {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--usu);
+}
+.prose figcaption span {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.prose .cite {
+  font-size: 0.68em;
+  line-height: 0;
+}
+.prose .cite a {
+  border: 0;
+  padding: 10px 2px 10px 1px;
+  color: var(--usu);
+}
+.prose {
+  overflow-wrap: break-word;
+}
+.card.noimg {
+  border-top: 1px solid var(--ink);
+}
+.links-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 44px;
+}
+.links-inline .more {
+  margin-top: 0;
+}
+.legal {
+  max-width: var(--read);
+}
+.legal h2 {
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.25;
+  margin: 2.2em 0 0.5em;
+}
+.legal p,
+.legal li {
+  font-size: 18px;
+}
+.legal a {
+  border-bottom: 1px solid var(--line);
+}
+.preview-bar {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 8px var(--side);
+}
+/* global.css は、本文の罫線より後ろを出典欄として小さく薄くする。出典は別の部品になったので、ふつうの本文に戻す */
+.prose hr ~ p,
+.prose hr ~ ul {
+  font-size: inherit;
+  color: inherit;
+}
+.prose hr ~ p strong {
+  font-weight: 600;
+  font-style: normal;
+  color: inherit;
+}

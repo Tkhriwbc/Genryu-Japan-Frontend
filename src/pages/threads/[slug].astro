@@ -1,23 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Img from '../../components/Img.astro';
-import { getThreads, type Thread } from '../../lib/content';
+import { allThreads, draftMark, viewOf, type Thread } from '../../lib/content';
 import { articleUrl, categoryName, formatLabel } from '../../lib/site';
 
 export async function getStaticPaths() {
-  return (await getThreads()).map((thread) => ({ params: { slug: thread.slug }, props: { thread } }));
+  return allThreads.map((thread) => ({ params: { slug: thread.slug }, props: { thread } }));
 }
-const { thread: t } = Astro.props as { thread: Thread };
+const v = viewOf(Astro.props.thread as Thread),
+  t = v.allThreads.find((x) => x.slug === Astro.props.thread.slug)!;
 ---
-<Base title={t.title} description={t.question || t.description}>
+<Base title={t.title} description={t.question || t.description} noIndex={t.articles.length === 0} draft={draftMark(t)}>
   <section class="section">
     <div class="sec-hd">
-      <span class="sm">Thread · {t.articles.length} pieces</span>
+      <span class="sm">Thread{t.articles.length > 0 && ` · ${t.articles.length} ${t.articles.length === 1 ? 'piece' : 'pieces'}`}</span>
       <h1>{t.title}</h1>
       {t.question && <p class="q">{t.question}</p>}
       {t.description && <p class="lead">{t.description}</p>}
     </div>
-    <ol class="list">
+    {t.articles.length === 0 && <p class="muted">There is nothing in this thread right now. <a class="more" style="margin:0" href="/threads">All threads</a></p>}
+    <ol class="list" hidden={t.articles.length === 0}>
       {t.articles.map((a, i) => (
         <li>
           <span class="n">{String(i + 1).padStart(2, '0')}</span>
@@ -45,5 +47,5 @@ const { thread: t } = Astro.props as { thread: Thread };
   .item:hover h2 { color: var(--usu); }
   .item p { margin: 0; color: var(--usu); font-size: 17px; max-width: 34em; }
   .item :global(.ph) { aspect-ratio: 4 / 3; max-width: 260px; }
-  @media (min-width: 900px) { .item { grid-template-columns: 1fr 240px; align-items: center; gap: 4vw; } }
+  @media (min-width: 900px) { .item:has(.ph) { grid-template-columns: 1fr 240px; align-items: center; gap: 4vw; } }
 </style>

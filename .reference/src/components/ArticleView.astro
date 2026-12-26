@@ -1,0 +1,325 @@
+---
+/** 記事詳細。並び順は仕様E-1。収益の要素は、必ず本文と用語の後ろに置く */
+import Base from '../layouts/Base.astro';
+import Img from './Img.astro';
+import ArticleRow from './ArticleRow.astro';
+import Words from './Words.astro';
+import Sources from './Sources.astro';
+import Offers from './Offers.astro';
+import ProductNote from './ProductNote.astro';
+import { type Article, draftMark, viewOf } from '../lib/content';
+import { SITE, articleUrl, categoryName, categoryUrl, formatDate, formatLabel, threadUrl } from '../lib/site';
+
+interface Props {
+  article: Article;
+  /** 確認用サイトだけ。公開中の記事に、このPRの下書き（用語や提携リンク）を当てて見せる */
+  as?: { ref: string | null };
+}
+// 確認用サイトでは、公開中の内容と、この記事と同じPRの下書きだけで組み立てる
+const from = Astro.props.as ?? Astro.props.article;
+const v = viewOf(from),
+  a = v.articles.find((x) => x.slug === Astro.props.article.slug)!;
+const thread = a.thread ? v.threads.find((t) => t.slug === a.thread!.slug) : undefined;
+const pos = thread ? thread.articles.findIndex((x) => x.slug === a.slug) : -1;
+const prev = pos > 0 ? thread!.articles[pos - 1] : null;
+const next = pos >= 0 ? (thread!.articles[pos + 1] ?? null) : null;
+const body = v.renderBody(a.body, { sources: a.sources, images: a.images });
+const more = v
+  .related(a, 6)
+  .filter((x) => x.slug !== prev?.slug && x.slug !== next?.slug)
+  .slice(0, 3);
+const isEssay = a.format === 'essay';
+const sponsored = a.offers.some((o) => o.affiliate);
+const url = new URL(articleUrl(a), Astro.site).toString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.seoDescription || a.excerpt,
+  datePublished: a.publishedAt,
+  dateModified: a.updatedAt ?? a.publishedAt,
+  image: a.image ? new URL(a.image.og, Astro.site).toString() : undefined,
+  articleSection: categoryName(a.category),
+  author: { '@type': 'Organization', name: SITE.name, url: new URL('/about', Astro.site).toString() },
+  publisher: { '@type': 'Organization', name: SITE.name },
+  mainEntityOfPage: url,
+};
+---
+
+<Base
+  title={a.seoTitle || a.title}
+  description={a.seoDescription || a.excerpt}
+  image={a.image?.og}
+  type="article"
+  schema={schema}
+  draft={draftMark(from)}
+>
+  <article class:list={['article', { essay: isEssay }]} data-article={a.slug}>
+    <header class="a-hd">
+      <p class="sm">
+        <a href={categoryUrl(a.category)}>{categoryName(a.category)}</a>
+        <span> / {formatLabel(a.format)}</span>
+      </p>
+      <h1 class:list={{ long: a.title.length > 60 }}>{a.title}</h1>
+      <p class="dek">{a.excerpt}</p>
+      <p class="sm">
+        <time datetime={a.publishedAt}>{formatDate(a.publishedAt)}</time>
+        {a.updatedAt && (
+          <span>
+            {' '}
+            · Updated <time datetime={a.updatedAt}>{formatDate(a.updatedAt)}</time>
+          </span>
+        )}
+        <span> · {a.readingTime} min read</span>
+      </p>
+      {sponsored && (
+        <p class="disc">
+          This piece has affiliate links near the end. If you book through one, Genryu may earn a commission at no extra
+          cost to you. <a href="/disclosure">How we choose links</a>
+        </p>
+      )}
+    </header>
+
+    {a.image && (
+      <figure class="cover-f">
+        <Img image={a.image} class="cover" eager sizes="(min-width: 1200px) 72rem, 100vw" />
+        <figcaption class="sm">{a.image.credit}</figcaption>
+      </figure>
+    )}
+
+    <div class:list={['body', { 'has-thread': thread }]}>
+      {thread && (
+        <aside class="in-thread" aria-label="Thread">
+          <span class="sm">
+            Part {pos + 1} of {thread.articles.length} in
+          </span>
+          <a class="t" href={threadUrl(thread.slug)}>
+            {thread.title}
+          </a>
+        </aside>
+      )}
+      <div class="col">
+        <div class:list={['prose', { 'essay-body': isEssay }]} set:html={body.html} />
+        <Words used={body.terms} terms={v.terms} />
+        <Offers offers={a.offers} article={a} />
+        {a.product && <ProductNote product={a.product} from={a.slug} />}
+        <Sources sources={a.sources} html={body.html} />
+        {(a.factCheckedAt || a.aiUsage !== 'none' || a.updatedAt) && (
+          <p class="sm made">
+            {a.updatedAt && (
+              <span>
+                Updated {formatDate(a.updatedAt)}: {a.updateNote?.replace(/[.!?]?$/, '.')}{' '}
+              </span>
+            )}
+            {a.factCheckedAt && <span>Facts checked {formatDate(a.factCheckedAt)}. </span>}
+            {a.aiUsage !== 'none' && (
+              <span>
+                AI helped {a.aiUsage === 'drafted' ? 'draft' : 'research'} this piece; an editor chose the angle and
+                approved every line. <a href="/about#how">How we work</a>
+              </span>
+            )}
+          </p>
+        )}
+      </div>
+    </div>
+
+    {thread && (prev || next) && (
+      <nav class="thread-nav" aria-label={`More in ${thread.title}`}>
+        <p class="sm">
+          Thread — <a href={threadUrl(thread.slug)}>{thread.title}</a>
+        </p>
+        <p class="q">{thread.question}</p>
+        <div class="pn">
+          {prev ? (
+            <a href={articleUrl(prev)} rel="prev" data-e="related_click" data-t={prev.slug}>
+              <span class="sm">Previous</span>
+              {prev.title}
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a class="nx" href={articleUrl(next)} rel="next" data-e="related_click" data-t={next.slug}>
+              <span class="sm">Next</span>
+              {next.title}
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+    {more.length > 0 && (
+      <section class="related">
+        <h2 class="sm">Read on</h2>
+        <div class="rows">
+          {more.map((x) => (
+            <ArticleRow article={x} />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .article {
+    padding: clamp(40px, 8vw, 96px) var(--side) clamp(80px, 10vw, 120px);
+  }
+  .a-hd {
+    max-width: 52rem;
+    margin: 0 auto 40px;
+  }
+  .a-hd .sm a {
+    border-bottom: 1px solid var(--line);
+  }
+  .a-hd h1 {
+    margin: 16px 0;
+    font-weight: 400;
+    font-size: clamp(38px, 6.4vw, 76px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .a-hd h1.long {
+    font-size: clamp(30px, 4.4vw, 52px);
+    line-height: 1.12;
+  }
+  .a-hd .dek {
+    margin: 0 0 18px;
+    font-size: clamp(20px, 2.2vw, 24px);
+    line-height: 1.45;
+    font-style: italic;
+    color: var(--usu);
+    max-width: 34em;
+  }
+  .disc {
+    margin: 14px 0 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.55;
+    max-width: 38rem;
+  }
+  .disc a,
+  .made a {
+    border-bottom: 1px solid var(--line);
+  }
+  .cover-f {
+    max-width: 72rem;
+    margin: 0 auto 48px;
+  }
+  .cover-f figcaption {
+    margin-top: 8px;
+  }
+  .cover-f :global(.cover) {
+    aspect-ratio: 16 / 10;
+  }
+  .body {
+    max-width: var(--read);
+    margin: 0 auto;
+    display: grid;
+    gap: 32px;
+  }
+  .col {
+    display: grid;
+    gap: 48px;
+    min-width: 0;
+  }
+  .col > :global(*) {
+    min-width: 0;
+  }
+  @media (min-width: 1100px) {
+    .body.has-thread {
+      grid-template-columns: 10rem minmax(0, var(--read));
+      column-gap: 4rem;
+      max-width: 54rem;
+    }
+    .in-thread {
+      position: sticky;
+      top: 90px;
+      align-self: start;
+    }
+  }
+  .in-thread {
+    display: grid;
+    gap: 2px;
+    border-top: 1px solid var(--ink);
+    padding-top: 10px;
+  }
+  .in-thread .t {
+    font-style: italic;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .in-thread .t:hover {
+    color: var(--usu);
+  }
+  .essay .a-hd {
+    text-align: left;
+    max-width: var(--read);
+  }
+  .essay-body {
+    font-size: 21px;
+    line-height: 1.85;
+  }
+  .made {
+    margin: 0;
+  }
+  .thread-nav,
+  .related {
+    max-width: 52rem;
+    margin: clamp(64px, 9vw, 110px) auto 0;
+  }
+  .thread-nav {
+    border-top: 1px solid var(--ink);
+    padding-top: 14px;
+  }
+  .thread-nav p {
+    margin: 0;
+  }
+  .thread-nav .q {
+    font-style: italic;
+    font-size: clamp(22px, 2.6vw, 28px);
+    line-height: 1.3;
+    margin: 6px 0 28px;
+  }
+  .thread-nav .sm a {
+    border-bottom: 1px solid var(--line);
+  }
+  .pn {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .pn a {
+    display: grid;
+    gap: 2px;
+    max-width: 46%;
+    font-size: 19px;
+    line-height: 1.3;
+  }
+  .pn a:hover {
+    color: var(--usu);
+  }
+  .pn .nx {
+    text-align: right;
+    margin-left: auto;
+  }
+  .related h2 {
+    margin: 0 0 12px;
+    font-weight: 400;
+  }
+  @media (max-width: 500px) {
+    .pn {
+      flex-direction: column;
+    }
+    .pn a {
+      max-width: none;
+    }
+    .pn .nx {
+      text-align: left;
+      margin: 0;
+    }
+  }
+</style>

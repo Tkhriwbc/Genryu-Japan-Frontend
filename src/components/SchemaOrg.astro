@@ -28,7 +28,7 @@ function sanitizeForJsonLd(input: unknown): unknown {
 }
 
 const safe = sanitizeForJsonLd(schema);
-const json = JSON.stringify(safe);
+const json = JSON.stringify(safe).replace(/</g, '\\u003c'); // </script> で抜け出せないようにする
 ---
 
-{json && <script type="application/ld+json" set:html={json} />}
+{json && <script is:inline type="application/ld+json" set:html={json} />}

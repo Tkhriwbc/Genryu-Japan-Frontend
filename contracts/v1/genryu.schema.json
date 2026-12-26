@@ -1,0 +1,3527 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://genryu-japan.com/contracts/v1/genryu.schema.json",
+ "title": "Genryu Japan contract",
+ "description": "契約の正本。型、検査、OpenAPI、例はすべてここから作る",
+ "version": "1.2.0",
+ "$defs": {
+  "Slug": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+   "maxLength": 80,
+   "description": "URLの末尾。小文字の英数字とハイフンだけ"
+  },
+  "ExternalId": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{2,79}$",
+   "description": "提出元が付け、二度と変えない番号"
+  },
+  "Hash": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "AssetId": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$",
+   "description": "画像ファイルのバイト列のSHA-256"
+  },
+  "Kind": {
+   "type": "string",
+   "enum": [
+    "article",
+    "term",
+    "thread",
+    "partner",
+    "offer",
+    "product"
+   ]
+  },
+  "Locale": {
+   "type": "string",
+   "enum": [
+    "en"
+   ],
+   "description": "公開言語。v1は英語だけ。日本語版を足すときは契約の版を上げる（仕様D-10）"
+  },
+  "DateOnly": {
+   "type": "string",
+   "format": "date"
+  },
+  "Category": {
+   "type": "string",
+   "enum": [
+    "places",
+    "everyday-life",
+    "culture",
+    "language",
+    "food",
+    "arts",
+    "society"
+   ]
+  },
+  "Format": {
+   "type": "string",
+   "enum": [
+    "journal",
+    "deep-dive",
+    "field-notes",
+    "notes",
+    "essay",
+    "objects"
+   ]
+  },
+  "Period": {
+   "type": "string",
+   "enum": [
+    "ancient",
+    "medieval",
+    "edo",
+    "modern",
+    "postwar",
+    "contemporary"
+   ]
+  },
+  "SourceRef": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "key",
+    "title",
+    "kind"
+   ],
+   "properties": {
+    "key": {
+     "type": "string",
+     "pattern": "^s[1-9][0-9]?$"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "author": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "publisher": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri",
+       "pattern": "^https?://",
+       "maxLength": 1000
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "locator": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "accessedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "primary",
+      "official",
+      "secondary",
+      "field"
+     ]
+    }
+   }
+  },
+  "ImageRef": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "key",
+    "asset",
+    "alt",
+    "credit",
+    "license"
+   ],
+   "properties": {
+    "key": {
+     "type": "string",
+     "pattern": "^(cover|fig[1-9][0-9]?|sample[1-9])$"
+    },
+    "asset": {
+     "$ref": "#/$defs/AssetId"
+    },
+    "alt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "caption": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "credit": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "license": {
+     "type": "string",
+     "enum": [
+      "own",
+      "commissioned",
+      "public-domain",
+      "cc0",
+      "cc-by",
+      "cc-by-sa",
+      "stock",
+      "ai-generated"
+     ]
+    },
+    "sourceUrl": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri",
+       "pattern": "^https?://",
+       "maxLength": 1000
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   }
+  },
+  "Claim": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "text",
+    "type",
+    "confidence",
+    "verdict"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^c[1-9][0-9]?$"
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "fact",
+      "quote",
+      "interpretation",
+      "experience"
+     ]
+    },
+    "sourceKeys": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^s[1-9][0-9]?$"
+     },
+     "maxItems": 10,
+     "default": [],
+     "uniqueItems": true
+    },
+    "confidence": {
+     "type": "string",
+     "enum": [
+      "high",
+      "low"
+     ]
+    },
+    "verdict": {
+     "type": "string",
+     "enum": [
+      "pending",
+      "verified",
+      "softened",
+      "removed"
+     ]
+    },
+    "verifiedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "verifiedBy": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "ai",
+        "owner",
+        "expert"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   }
+  },
+  "Editorial": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "ownerNote": {
+     "type": "string",
+     "maxLength": 4000,
+     "default": ""
+    },
+    "claims": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Claim"
+     },
+     "maxItems": 60,
+     "default": []
+    }
+   },
+   "description": "公開されない編集情報。スナップショットには含めない"
+  },
+  "ReviewActor": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provider",
+    "model"
+   ],
+   "properties": {
+    "provider": {
+     "type": "string",
+     "enum": [
+      "anthropic",
+      "openai",
+      "google",
+      "other",
+      "human"
+     ]
+    },
+    "model": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80,
+     "description": "実際に動いたモデルの名前。人が書いたなら owner"
+    }
+   }
+  },
+  "ReviewFinding": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "check",
+    "severity",
+    "quote",
+    "problem"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^r[1-9][0-9]?$"
+    },
+    "check": {
+     "type": "string",
+     "enum": [
+      "unlisted-claims",
+      "sources",
+      "accuracy",
+      "meaning",
+      "stereotype",
+      "invented-experience"
+     ]
+    },
+    "severity": {
+     "type": "string",
+     "enum": [
+      "critical",
+      "major",
+      "minor"
+     ],
+     "description": "critical は直すまで公開できない。major はオーナーが理由を書けば残せる。minor は知らせるだけ。invented-experience は、どの重さでも critical として扱う"
+    },
+    "quote": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "問題のある箇所の原文"
+    },
+    "problem": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600
+    },
+    "accepted": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 5,
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "major を残す理由。オーナーの言葉だけを書く"
+    }
+   }
+  },
+  "ReviewResolution": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "quote",
+    "problem",
+    "reason",
+    "evidence"
+   ],
+   "description": "前のレビューの重い指摘を解消するときの、根拠つきの答え。直ったと確かめたときも、指摘が間違いだったときも要る。レビューした側（書いた側と別の会社）が書く",
+   "properties": {
+    "quote": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "前の指摘の quote をそのまま写す"
+    },
+    "problem": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600,
+     "description": "前の指摘の problem をそのまま写す"
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 600,
+     "description": "どう直っているか、または、前の指摘が当たらないと判断した理由"
+    },
+    "evidence": {
+     "type": "string",
+     "minLength": 10,
+     "maxLength": 600,
+     "description": "確かめた根拠。出典の箇所かURL"
+    },
+    "fixed": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "check",
+      "severity"
+     ],
+     "properties": {
+      "check": {
+       "type": "string",
+       "enum": [
+        "unlisted-claims",
+        "sources",
+        "accuracy",
+        "meaning",
+        "stereotype",
+        "invented-experience"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "critical",
+        "major",
+        "minor"
+       ]
+      }
+     },
+     "description": "原稿を直して解消したとき（引用された箇所が、もう原稿にないとき）だけ、記録の道具が付ける、もとの指摘の観点と重さ。引用された箇所がまた現れたら、解消していないことに戻す。なければ項目ごと書かない"
+    }
+   }
+  },
+  "ReviewRecord": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "独立したレビューの記録。payload の外に置くので、版のハッシュは変わらない。reviewHash で、確かめた文章と公開する文章が同じかを照合する",
+   "required": [
+    "policy",
+    "reviewHash",
+    "writers",
+    "reviewer",
+    "reviewedAt",
+    "assertions",
+    "checks",
+    "findings"
+   ],
+   "properties": {
+    "policy": {
+     "type": "string",
+     "pattern": "^review-[0-9]+$",
+     "description": "使ったレビューの決まりの版"
+    },
+    "reviewHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "writers": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 4,
+     "items": {
+      "$ref": "#/$defs/ReviewActor"
+     },
+     "description": "この文章を書いた・直した全員。AIも人も入れる。記事の aiUsage が none でなければ、AIが1つ以上要る"
+    },
+    "reviewer": {
+     "$ref": "#/$defs/ReviewActor"
+    },
+    "reviewedAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "assertions": {
+     "type": "string",
+     "enum": [
+      "listed",
+      "none"
+     ],
+     "description": "none は、事実・引用・体験の主張が本文に1つもないと確かめたときだけ"
+    },
+    "checks": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "unlisted-claims",
+      "sources",
+      "accuracy",
+      "meaning",
+      "stereotype",
+      "invented-experience"
+     ],
+     "properties": {
+      "unlisted-claims": {
+       "type": "string",
+       "enum": [
+        "done",
+        "not-done"
+       ]
+      },
+      "sources": {
+       "type": "string",
+       "enum": [
+        "done",
+        "not-done"
+       ]
+      },
+      "accuracy": {
+       "type": "string",
+       "enum": [
+        "done",
+        "not-done"
+       ]
+      },
+      "meaning": {
+       "type": "string",
+       "enum": [
+        "done",
+        "not-done"
+       ]
+      },
+      "stereotype": {
+       "type": "string",
+       "enum": [
+        "done",
+        "not-done"
+       ]
+      },
+      "invented-experience": {
+       "type": "string",
+       "enum": [
+        "done",
+        "not-done"
+       ]
+      }
+     }
+    },
+    "findings": {
+     "type": "array",
+     "maxItems": 40,
+     "items": {
+      "$ref": "#/$defs/ReviewFinding"
+     }
+    },
+    "resolved": {
+     "type": "array",
+     "maxItems": 200,
+     "items": {
+      "$ref": "#/$defs/ReviewResolution"
+     },
+     "description": "前のレビューの重い指摘のうち、根拠を示して解消したもの。なければ項目ごと書かない（既定値を足すと記録のハッシュが変わるため、既定値を持たない）。記事ごとに積み重なるので、findings より多く入る"
+    }
+   }
+  },
+  "Perspective": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "zen": {
+     "type": "boolean",
+     "default": false
+    },
+    "gen": {
+     "type": "boolean",
+     "default": false
+    },
+    "zine": {
+     "type": "boolean",
+     "default": false
+    }
+   },
+   "description": "内部の視点。画面、URL、フィルタ、スコアに使わない"
+  },
+  "ArticlePayload": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "title",
+    "slug",
+    "excerpt",
+    "body",
+    "format",
+    "category",
+    "layer",
+    "aiUsage"
+   ],
+   "properties": {
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "excerpt": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    },
+    "body": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60000
+    },
+    "format": {
+     "$ref": "#/$defs/Format"
+    },
+    "category": {
+     "$ref": "#/$defs/Category"
+    },
+    "secondaryCategories": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Category"
+     },
+     "maxItems": 2,
+     "default": [],
+     "uniqueItems": true
+    },
+    "thread": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Slug"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "threadOrder": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 99
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "layer": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 4
+    },
+    "secondaryLayer": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 4
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "perspective": {
+     "$ref": "#/$defs/Perspective",
+     "default": {}
+    },
+    "topics": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 40
+     },
+     "maxItems": 6,
+     "default": [],
+     "uniqueItems": true
+    },
+    "places": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60
+     },
+     "maxItems": 8,
+     "default": [],
+     "uniqueItems": true
+    },
+    "period": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Period"
+     },
+     "maxItems": 6,
+     "default": [],
+     "uniqueItems": true
+    },
+    "images": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ImageRef"
+     },
+     "maxItems": 20,
+     "default": []
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/SourceRef"
+     },
+     "maxItems": 40,
+     "default": []
+    },
+    "offers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Slug"
+     },
+     "maxItems": 3,
+     "default": [],
+     "uniqueItems": true
+    },
+    "product": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Slug"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "related": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Slug"
+     },
+     "maxItems": 3,
+     "default": [],
+     "uniqueItems": true
+    },
+    "seoTitle": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 70
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "seoDescription": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 170
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "aiUsage": {
+     "type": "string",
+     "enum": [
+      "none",
+      "assisted",
+      "drafted"
+     ]
+    },
+    "factCheckedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "reviewDueAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "editorialPick": {
+     "type": "boolean",
+     "default": false
+    },
+    "updateNote": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "editorial": {
+     "$ref": "#/$defs/Editorial",
+     "default": {}
+    }
+   }
+  },
+  "Sense": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "key",
+    "label",
+    "gloss",
+    "short"
+   ],
+   "properties": {
+    "key": {
+     "$ref": "#/$defs/Slug"
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "gloss": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "short": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    }
+   }
+  },
+  "TermExample": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ja",
+    "romaji",
+    "en"
+   ],
+   "properties": {
+    "ja": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "kana": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "romaji": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "en": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "situation": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   }
+  },
+  "PlaceInfo": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "prefecture",
+    "verifiedAt"
+   ],
+   "properties": {
+    "prefecture": {
+     "type": "string",
+     "minLength": 2,
+     "maxLength": 30
+    },
+    "municipality": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "officialUrl": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri",
+       "pattern": "^https?://"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "verifiedAt": {
+     "$ref": "#/$defs/DateOnly"
+    }
+   }
+  },
+  "TermPayload": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "slug",
+    "termKind",
+    "ja",
+    "kana",
+    "romaji",
+    "gloss",
+    "short"
+   ],
+   "properties": {
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "termKind": {
+     "type": "string",
+     "enum": [
+      "concept",
+      "expression",
+      "history",
+      "place",
+      "person",
+      "organization",
+      "work",
+      "object",
+      "event"
+     ]
+    },
+    "ja": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "kana": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120,
+     "pattern": "^[\\u3041-\\u309F\\u30A0-\\u30FFー・ 　]+$"
+    },
+    "romaji": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "displayForm": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "loanword": {
+     "type": "boolean",
+     "default": false,
+     "description": "英語の辞書に載っている語。斜体にせず、マクロンも付けない"
+    },
+    "aliases": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "maxItems": 12,
+     "default": [],
+     "uniqueItems": true
+    },
+    "gloss": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "short": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "senses": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Sense"
+     },
+     "maxItems": 6,
+     "default": []
+    },
+    "body": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 20000
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "examples": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/TermExample"
+     },
+     "maxItems": 6,
+     "default": []
+    },
+    "related": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Slug"
+     },
+     "maxItems": 8,
+     "default": [],
+     "uniqueItems": true
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/SourceRef"
+     },
+     "maxItems": 20,
+     "default": []
+    },
+    "place": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PlaceInfo"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "factCheckedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "reviewDueAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "editorial": {
+     "$ref": "#/$defs/Editorial",
+     "default": {}
+    }
+   }
+  },
+  "ThreadPayload": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "slug",
+    "title",
+    "question",
+    "description",
+    "order"
+   ],
+   "properties": {
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "question": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "description": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000
+    },
+    "order": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 99
+    },
+    "current": {
+     "type": "boolean",
+     "default": false
+    },
+    "editorial": {
+     "$ref": "#/$defs/Editorial",
+     "default": {}
+    }
+   }
+  },
+  "PartnerPayload": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "slug",
+    "name",
+    "contract"
+   ],
+   "properties": {
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "network": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "contract": {
+     "type": "string",
+     "enum": [
+      "none",
+      "applied",
+      "approved",
+      "ended"
+     ],
+     "description": "approved はオーナーが承認通知を確認した後だけ"
+    },
+    "contractEvidence": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "allowedHosts": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+\\.[a-z]{2,}$"
+     },
+     "maxItems": 10,
+     "default": [],
+     "uniqueItems": true
+    },
+    "subIdParam": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 40
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "disclosureText": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "editorial": {
+     "$ref": "#/$defs/Editorial",
+     "default": {}
+    }
+   }
+  },
+  "OfferPayload": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "slug",
+    "category",
+    "title",
+    "url",
+    "reason",
+    "relationship",
+    "status",
+    "basis",
+    "checkedAt",
+    "reviewDueAt"
+   ],
+   "properties": {
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "partner": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Slug"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "category": {
+     "type": "string",
+     "enum": [
+      "stay",
+      "experience",
+      "transport",
+      "connectivity",
+      "book",
+      "object"
+     ]
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "url": {
+     "type": "string",
+     "format": "uri",
+     "pattern": "^https://",
+     "maxLength": 2000
+    },
+    "reason": {
+     "type": "string",
+     "minLength": 20,
+     "maxLength": 240
+    },
+    "relationship": {
+     "type": "string",
+     "enum": [
+      "affiliate",
+      "none"
+     ]
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "active",
+      "paused"
+     ]
+    },
+    "basis": {
+     "type": "string",
+     "enum": [
+      "owner-used",
+      "owner-checked",
+      "desk-research"
+     ]
+    },
+    "checkedAt": {
+     "$ref": "#/$defs/DateOnly"
+    },
+    "reviewDueAt": {
+     "$ref": "#/$defs/DateOnly"
+    },
+    "editorial": {
+     "$ref": "#/$defs/Editorial",
+     "default": {}
+    }
+   }
+  },
+  "ProductPayload": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "slug",
+    "title",
+    "subtitle",
+    "summary",
+    "body",
+    "contents",
+    "freeVsPaid",
+    "provider",
+    "status",
+    "version",
+    "fileFormat",
+    "refundText",
+    "supportEmail"
+   ],
+   "properties": {
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "subtitle": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600
+    },
+    "body": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 20000
+    },
+    "contents": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+     },
+     "minItems": 3,
+     "maxItems": 30
+    },
+    "freeVsPaid": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "free",
+       "paid"
+      ],
+      "properties": {
+       "free": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+       },
+       "paid": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+       }
+      }
+     }
+    },
+    "images": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/ImageRef"
+     },
+     "maxItems": 8,
+     "default": []
+    },
+    "priceUsdCents": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 100,
+       "maximum": 20000
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "provider": {
+     "type": "string",
+     "enum": [
+      "gumroad",
+      "stripe",
+      "none"
+     ]
+    },
+    "checkoutUrl": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri",
+       "pattern": "^https://"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "status": {
+     "type": "string",
+     "enum": [
+      "coming-soon",
+      "on-sale",
+      "paused",
+      "ended"
+     ]
+    },
+    "successor": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Slug"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9]+\\.[0-9]+$"
+    },
+    "releasedAt": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateOnly"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "changelog": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "version",
+       "date",
+       "note"
+      ],
+      "properties": {
+       "version": {
+        "type": "string",
+        "pattern": "^[0-9]+\\.[0-9]+$"
+       },
+       "date": {
+        "$ref": "#/$defs/DateOnly"
+       },
+       "note": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+       }
+      }
+     },
+     "maxItems": 30,
+     "default": []
+    },
+    "fileFormat": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "pageCount": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 500
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "refundText": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600
+    },
+    "supportEmail": {
+     "type": "string",
+     "format": "email"
+    },
+    "editorial": {
+     "$ref": "#/$defs/Editorial",
+     "default": {}
+    },
+    "sampleUrl": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^/files/[a-z0-9-]+\\.pdf$",
+       "maxLength": 120
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "無料で読める見本のPDF。サイトの public/files/ に置く。ファイルがなければ、サイトはリンクを出さない"
+    }
+   }
+  },
+  "PackageRequest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schemaVersion",
+    "kind",
+    "locale",
+    "source",
+    "payload"
+   ],
+   "properties": {
+    "schemaVersion": {
+     "const": "1"
+    },
+    "kind": {
+     "$ref": "#/$defs/Kind"
+    },
+    "locale": {
+     "$ref": "#/$defs/Locale"
+    },
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "system",
+      "ref"
+     ],
+     "properties": {
+      "system": {
+       "type": "string",
+       "enum": [
+        "github",
+        "verulam"
+       ]
+      },
+      "ref": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 500
+      }
+     }
+    },
+    "baseHash": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "takeoverFrom": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "github",
+        "verulam"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "replaceDraftOf": {
+     "anyOf": [
+      {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "別の提出元（PR）が出した、公開していない下書きを置き換えるときだけ書く。置き換えてよいと確かめた、いまの draftRef の値。CMSが行をロックした後の値と違えば DRAFT_HELD で断る"
+    },
+    "payload": {
+     "type": "object"
+    },
+    "review": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ReviewRecord"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "独立したレビューの記録。article、term、product は、公開までに要る（x-review）"
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "article"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/ArticlePayload"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "term"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/TermPayload"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "thread"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/ThreadPayload"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "partner"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/PartnerPayload"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "offer"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/OfferPayload"
+       }
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "const": "product"
+       }
+      }
+     },
+     "then": {
+      "properties": {
+       "payload": {
+        "$ref": "#/$defs/ProductPayload"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "Issue": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "code",
+    "level",
+    "path",
+    "message"
+   ],
+   "properties": {
+    "code": {
+     "$ref": "#/$defs/IssueCode"
+    },
+    "level": {
+     "type": "string",
+     "enum": [
+      "error",
+      "warning"
+     ]
+    },
+    "path": {
+     "type": "string"
+    },
+    "message": {
+     "type": "string"
+    }
+   }
+  },
+  "ErrorBody": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "error"
+   ],
+   "properties": {
+    "error": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "code",
+      "message",
+      "retryable"
+     ],
+     "properties": {
+      "code": {
+       "$ref": "#/$defs/ErrorCode"
+      },
+      "message": {
+       "type": "string"
+      },
+      "retryable": {
+       "type": "boolean"
+      },
+      "issues": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/Issue"
+       }
+      },
+      "currentHash": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/Hash"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null
+      },
+      "changedFields": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "ItemStatus": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "externalId",
+    "locale",
+    "slug",
+    "owner",
+    "state",
+    "latestHash",
+    "liveHash",
+    "publishable",
+    "issues",
+    "reviewHash"
+   ],
+   "properties": {
+    "kind": {
+     "$ref": "#/$defs/Kind"
+    },
+    "externalId": {
+     "$ref": "#/$defs/ExternalId"
+    },
+    "locale": {
+     "$ref": "#/$defs/Locale"
+    },
+    "slug": {
+     "$ref": "#/$defs/Slug"
+    },
+    "owner": {
+     "type": "string",
+     "enum": [
+      "github",
+      "verulam"
+     ]
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "draft",
+      "live",
+      "live_with_update",
+      "retired"
+     ]
+    },
+    "latestHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "liveHash": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "publishable": {
+     "type": "boolean"
+    },
+    "issues": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Issue"
+     }
+    },
+    "firstPublishedAt": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "lastPublication": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Publication"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "公開中のURL。公開していないか、画面を持たないなら null"
+    },
+    "previewUrl": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "確認用サイトのURL"
+    },
+    "previewReady": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "latestHash の版が、その下書きを出した後に作られた確認用サイトに出ているか。確認用サイトを読む設定がなければ null。null と false は、どちらも「確かめていない」"
+    },
+    "previewProof": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PreviewProof"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "最新の下書きが確認用サイトに出たことを確かめた記録。下書き・提出元・レビューの記録のどれかが変わると null に戻る"
+    },
+    "reviewHash": {
+     "$ref": "#/$defs/Hash",
+     "description": "最新の版の、レビューの対象になる部分のハッシュ。レビューの記録はこの値を書く"
+    },
+    "draftRef": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "公開していない下書きの提出元（GitHubならPRのURL）。下書きがなければ null"
+    },
+    "reviewRecord": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "最新の版に付いているレビューの記録のハッシュ。公開の承認に、この値を入れる。記録をキーの順に並べたJSONの SHA-256"
+    }
+   }
+  },
+  "PreviewSource": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ref",
+    "commit"
+   ],
+   "description": "確認用サイトで見せた提出の出どころ",
+   "properties": {
+    "ref": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500,
+     "description": "提出したときの source.ref。GitHubならPRのURL"
+    },
+    "commit": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[0-9a-f]{40}$"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "その提出のコミット（PRの先頭）。github では必須"
+    }
+   }
+  },
+  "PreviewProof": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "ref",
+    "commit",
+    "revisionHash",
+    "reviewRecord",
+    "snapshotHash",
+    "confirmedAt"
+   ],
+   "description": "確認用サイトに出たことを、CMSが自分で確かめた記録。公開のときに、PR・コミット・版・レビューの記録の全部を照合する。同じ提出元のほかの下書きが動くか、この項目が止まると消える",
+   "properties": {
+    "ref": {
+     "type": "string"
+    },
+    "commit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "revisionHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "reviewRecord": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "snapshotHash": {
+     "$ref": "#/$defs/Hash",
+     "description": "確かめた確認用サイトの snapshotHash"
+    },
+    "confirmedAt": {
+     "type": "string",
+     "format": "date-time",
+     "description": "最初に確かめた時刻。同じ内容をもう1度確かめても変わらない。記録が消えた後に確かめ直せば、その時刻になる。公開の承認は、マージでも手動の「公開し直す」でも、これより後か同じでなければ PREVIEW_UNCONFIRMED で断る"
+    }
+   }
+  },
+  "PreviewRequest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schemaVersion",
+    "kind",
+    "externalId",
+    "locale",
+    "revisionHash",
+    "reviewRecord",
+    "preview"
+   ],
+   "properties": {
+    "schemaVersion": {
+     "const": "1"
+    },
+    "kind": {
+     "$ref": "#/$defs/Kind"
+    },
+    "externalId": {
+     "$ref": "#/$defs/ExternalId"
+    },
+    "locale": {
+     "$ref": "#/$defs/Locale"
+    },
+    "revisionHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "reviewRecord": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preview": {
+     "$ref": "#/$defs/PreviewSource"
+    }
+   }
+  },
+  "Approval": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "approvalId",
+    "approver",
+    "approvedAt",
+    "ref"
+   ],
+   "properties": {
+    "approvalId": {
+     "type": "string",
+     "minLength": 3,
+     "maxLength": 200,
+     "description": "承認1回の番号。github では github-<実行番号>。やり直し（Re-run）でも変わらない"
+    },
+    "approver": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 100
+    },
+    "approvedAt": {
+     "type": "string",
+     "format": "date-time",
+     "description": "人が承認した時刻。github では、マージした時刻か、手動の実行を選んだ時刻（最初に作られた時刻）。やり直しても変えない。7日より古いもの、この項目の最後の公開・停止の承認より古いものは断る"
+    },
+    "ref": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 500
+    },
+    "confirmedClaims": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^c[1-9][0-9]?$"
+     },
+     "maxItems": 60,
+     "default": [],
+     "uniqueItems": true
+    },
+    "acceptedFindings": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^r[1-9][0-9]?$"
+     },
+     "maxItems": 40,
+     "default": [],
+     "uniqueItems": true,
+     "description": "レビューの指摘のうち、理由を読んだうえで残すと決めたもの"
+    },
+    "reviewRecord": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "本人が見て承認したレビューの記録のハッシュ（状態の応答の reviewRecord と同じ計算）。CMSにある記録と違えば REVIEW_CHANGED で断る。記録がない種類は null"
+    },
+    "preview": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PreviewSource"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "確認用サイトで見た提出。マージされたPR（「公開し直す」なら、PRか準備の実行）のURLと、そのコミット。確認の記録と違うか、確かめる前の承認なら PREVIEW_UNCONFIRMED で断る。停止と、公開中と同じ版のやり直しだけ null でよい。止めたものを戻すときは、前と同じ版でも要る"
+    },
+    "proof": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 8000
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "承認の証明。github では必須で、GitHub Actions が発行する短時間だけ有効な署名つきの証明（OIDC）。確かめた後は保存しない"
+    }
+   }
+  },
+  "PublicationRequest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schemaVersion",
+    "action",
+    "kind",
+    "externalId",
+    "locale",
+    "revisionHash",
+    "approval"
+   ],
+   "properties": {
+    "schemaVersion": {
+     "const": "1"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "publish",
+      "retire",
+      "republish"
+     ],
+     "description": "publish は、止めた項目には使えない（RETIRED）。止めたものを戻すときだけ republish"
+    },
+    "kind": {
+     "$ref": "#/$defs/Kind"
+    },
+    "externalId": {
+     "$ref": "#/$defs/ExternalId"
+    },
+    "locale": {
+     "$ref": "#/$defs/Locale"
+    },
+    "revisionHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "redirectTo": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^/[a-z0-9/_-]*$"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "retire で、公開URLを持つ種類なら必須。公開中のURLか、x-static-paths のどれか"
+    },
+    "approval": {
+     "$ref": "#/$defs/Approval"
+    }
+   }
+  },
+  "Publication": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "publicationId",
+    "action",
+    "kind",
+    "externalId",
+    "locale",
+    "revisionHash",
+    "state",
+    "attempts",
+    "createdAt"
+   ],
+   "properties": {
+    "publicationId": {
+     "type": "string",
+     "format": "uuid"
+    },
+    "action": {
+     "type": "string",
+     "enum": [
+      "publish",
+      "retire",
+      "republish"
+     ]
+    },
+    "kind": {
+     "$ref": "#/$defs/Kind"
+    },
+    "externalId": {
+     "$ref": "#/$defs/ExternalId"
+    },
+    "locale": {
+     "$ref": "#/$defs/Locale"
+    },
+    "revisionHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "state": {
+     "type": "string",
+     "enum": [
+      "cms_published",
+      "build_requested",
+      "live",
+      "failed",
+      "superseded"
+     ]
+    },
+    "errorCode": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "BUILD_HOOK_FAILED",
+        "NOT_REFLECTED"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "attempts": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "url": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "uri"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "createdAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "liveAt": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "approval": {
+     "$ref": "#/$defs/Approval"
+    },
+    "refs": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/Hash"
+     },
+     "default": {},
+     "description": "承認したときに公開中だった、参照先（用語・Thread・提携・商品）の版。キーは kind:externalId:locale。記事はこの版に固定されず、参照先が更新されれば新しい版で表示される"
+    },
+    "siteSnapshot": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Hash"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "反映を確かめたサイトの snapshotHash"
+    },
+    "review": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ReviewRecord"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "承認したときのレビューの記録"
+    },
+    "preview": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/PreviewProof"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "照合に使った、確認用サイトの確認の記録。照合の要らない操作では null"
+    }
+   }
+  },
+  "SnapshotItem": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "externalId",
+    "locale",
+    "hash",
+    "payload",
+    "path"
+   ],
+   "properties": {
+    "kind": {
+     "$ref": "#/$defs/Kind"
+    },
+    "externalId": {
+     "$ref": "#/$defs/ExternalId"
+    },
+    "locale": {
+     "$ref": "#/$defs/Locale"
+    },
+    "hash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "firstPublishedAt": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "updatedAt": {
+     "anyOf": [
+      {
+       "type": "string",
+       "format": "date-time"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "payload": {
+     "type": "object",
+     "description": "editorial を除いた payload"
+    },
+    "path": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^/"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "公開URL。画面を持たないものは null"
+    },
+    "draft": {
+     "type": "boolean",
+     "default": false,
+     "description": "確認用だけ。公開していない版"
+    },
+    "ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "確認用だけ。この下書きの提出元"
+    }
+   },
+   "description": "公開用は1項目に1つ。確認用は、公開中の版と下書きの版の両方が並ぶことがある"
+  },
+  "SiteSnapshot": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schemaVersion",
+    "view",
+    "generatedAt",
+    "snapshotHash",
+    "items",
+    "assets",
+    "redirects",
+    "brokenOffers",
+    "excluded"
+   ],
+   "properties": {
+    "schemaVersion": {
+     "const": "1"
+    },
+    "view": {
+     "type": "string",
+     "enum": [
+      "published",
+      "preview"
+     ]
+    },
+    "generatedAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "snapshotHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/SnapshotItem"
+     }
+    },
+    "assets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "mime",
+       "bytes",
+       "width",
+       "height"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/AssetId"
+       },
+       "mime": {
+        "type": "string",
+        "enum": [
+         "image/jpeg",
+         "image/png",
+         "image/webp"
+        ]
+       },
+       "bytes": {
+        "type": "integer"
+       },
+       "width": {
+        "type": "integer"
+       },
+       "height": {
+        "type": "integer"
+       }
+      }
+     }
+    },
+    "redirects": {
+     "type": "array",
+     "description": "止めた項目の転送。止めた順に並ぶ。同じ from が2つあるとき（同じURLを使った別の項目を、続けて止めたとき）は、最後の1つだけを使う。前のものは、正式に止めた証拠として残す",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "from",
+       "to",
+       "status"
+      ],
+      "properties": {
+       "from": {
+        "type": "string"
+       },
+       "to": {
+        "type": "string"
+       },
+       "status": {
+        "type": "integer",
+        "enum": [
+         301,
+         302
+        ]
+       },
+       "item": {
+        "type": "string",
+        "description": "止めた項目。kind:externalId:locale"
+       },
+       "publicationId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "承認された停止（retire）の記録の番号。サイトのビルドは、この番号がある項目だけを「正式に止めた」とみなす"
+       }
+      }
+     }
+    },
+    "brokenOffers": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Slug"
+     }
+    },
+    "excluded": {
+     "type": "array",
+     "description": "確認用で、不備があって出せなかったもの。公開用では常に空",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "item",
+       "reason"
+      ],
+      "properties": {
+       "item": {
+        "type": "string"
+       },
+       "reason": {
+        "type": "string",
+        "enum": [
+         "ASSET_MISSING",
+         "SLUG_TAKEN"
+        ]
+       }
+      }
+     }
+    }
+   }
+  },
+  "BuildManifest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schemaVersion",
+    "view",
+    "builtAt",
+    "snapshotHash",
+    "items",
+    "hashes",
+    "snapshotAt"
+   ],
+   "properties": {
+    "schemaVersion": {
+     "const": "1"
+    },
+    "view": {
+     "type": "string",
+     "enum": [
+      "published",
+      "preview"
+     ]
+    },
+    "builtAt": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "snapshotHash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "items": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/Hash"
+     },
+     "description": "キーは kind:externalId:locale。previewでは空にし、hashes だけを出す"
+    },
+    "hashes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Hash"
+     }
+    },
+    "paths": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     }
+    },
+    "snapshotAt": {
+     "type": "string",
+     "format": "date-time",
+     "description": "このビルドが使ったスナップショットの generatedAt。公開の要求より後のものだけを、反映の証拠にする"
+    },
+    "features": {
+     "type": "array",
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "enum": [
+       "words",
+       "guides"
+      ]
+     },
+     "default": [],
+     "description": "このサイトが個別ページを持つ種類。CMSは、ここにないページを必要とする項目を公開しない（FEATURE_NOT_READY）"
+    },
+    "commit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "このサイトを作ったコミット"
+    }
+   }
+  },
+  "ClientEvent": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "v",
+    "e",
+    "p",
+    "r",
+    "d"
+   ],
+   "properties": {
+    "v": {
+     "const": 1
+    },
+    "e": {
+     "type": "string",
+     "enum": [
+      "article_view",
+      "related_click",
+      "term_open",
+      "term_view",
+      "offer_view",
+      "offer_click",
+      "product_click",
+      "product_view",
+      "checkout_click",
+      "sample_click"
+     ]
+    },
+    "p": {
+     "type": "string",
+     "maxLength": 200,
+     "pattern": "^/"
+    },
+    "t": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 120
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "r": {
+     "type": "string",
+     "enum": [
+      "search",
+      "social",
+      "referral",
+      "internal",
+      "direct",
+      "email"
+     ]
+    },
+    "d": {
+     "type": "string",
+     "enum": [
+      "mobile",
+      "desktop"
+     ]
+    },
+    "a": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Slug"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "商品ページだけ。どの記事の案内から来たか。人を区別する番号ではない"
+    }
+   }
+  },
+  "DryRunResult": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "dryRun",
+    "hash",
+    "wouldChange",
+    "publishable",
+    "issues",
+    "reviewHash"
+   ],
+   "properties": {
+    "dryRun": {
+     "const": true
+    },
+    "hash": {
+     "$ref": "#/$defs/Hash"
+    },
+    "wouldChange": {
+     "type": "boolean"
+    },
+    "publishable": {
+     "type": "boolean"
+    },
+    "issues": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Issue"
+     }
+    },
+    "reviewHash": {
+     "$ref": "#/$defs/Hash"
+    }
+   }
+  },
+  "AssetRequest": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "mime",
+    "base64"
+   ],
+   "properties": {
+    "mime": {
+     "type": "string",
+     "enum": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+     ]
+    },
+    "base64": {
+     "type": "string",
+     "minLength": 4,
+     "maxLength": 2700000
+    }
+   }
+  },
+  "AssetReceipt": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "assetId"
+   ],
+   "properties": {
+    "assetId": {
+     "$ref": "#/$defs/AssetId"
+    }
+   }
+  },
+  "Vocabulary": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "schemaVersion",
+    "threads",
+    "terms",
+    "offers",
+    "products",
+    "contractVersion"
+   ],
+   "properties": {
+    "schemaVersion": {
+     "const": "1"
+    },
+    "threads": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "slug",
+       "title"
+      ],
+      "properties": {
+       "slug": {
+        "$ref": "#/$defs/Slug"
+       },
+       "title": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "terms": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "slug",
+       "ja",
+       "romaji",
+       "aliases",
+       "senses"
+      ],
+      "properties": {
+       "slug": {
+        "$ref": "#/$defs/Slug"
+       },
+       "ja": {
+        "type": "string"
+       },
+       "romaji": {
+        "type": "string"
+       },
+       "aliases": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "senses": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/Slug"
+        }
+       }
+      }
+     }
+    },
+    "offers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "slug",
+       "title"
+      ],
+      "properties": {
+       "slug": {
+        "$ref": "#/$defs/Slug"
+       },
+       "title": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "products": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "slug",
+       "title"
+      ],
+      "properties": {
+       "slug": {
+        "$ref": "#/$defs/Slug"
+       },
+       "title": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "topics": {
+     "type": "array",
+     "default": [],
+     "description": "公開中の記事で使っている topics。表記の揺れを防ぐため、新しく書く前にここを探す",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "count"
+      ],
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    },
+    "places": {
+     "type": "array",
+     "default": [],
+     "description": "同じく places。表記の揺れを防ぐため、新しく書く前にここを探す",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "count"
+      ],
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    },
+    "periods": {
+     "type": "array",
+     "default": [],
+     "description": "同じく period。表記の揺れを防ぐため、新しく書く前にここを探す",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "count"
+      ],
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     }
+    },
+    "contractVersion": {
+     "type": "string",
+     "description": "この契約の版（genryu.schema.json の version）。提出元は、送る前にこれを読み、知らない大きな版なら送らない"
+    },
+    "cmsCommit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "動いているCMSのコミット。分からなければ null"
+    },
+    "siteCommit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "公開サイトを作ったコミット。分からなければ null"
+    },
+    "paths": {
+     "type": "array",
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "description": "公開中のURLの一覧。本文のサイト内リンクと、停止するときの転送先に使える"
+    }
+   }
+  },
+  "StrapiError": {
+   "type": "object",
+   "required": [
+    "error"
+   ],
+   "properties": {
+    "data": {
+     "type": "null"
+    },
+    "error": {
+     "type": "object",
+     "required": [
+      "status",
+      "name",
+      "message"
+     ],
+     "properties": {
+      "status": {
+       "type": "integer"
+      },
+      "name": {
+       "type": "string"
+      },
+      "message": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "ErrorCode": {
+   "type": "string",
+   "enum": [
+    "SOURCE_MISMATCH",
+    "APPROVER_NOT_ALLOWED",
+    "APPROVAL_UNVERIFIED",
+    "ITEM_NOT_FOUND",
+    "PUBLICATION_NOT_FOUND",
+    "ASSET_NOT_FOUND",
+    "CONFLICT",
+    "DRAFT_HELD",
+    "OWNER_MISMATCH",
+    "PATH_LOCKED",
+    "REVISION_SUPERSEDED",
+    "APPROVAL_REUSED",
+    "APPROVAL_EXPIRED",
+    "APPROVAL_SUPERSEDED",
+    "REVIEW_CHANGED",
+    "PREVIEW_UNCONFIRMED",
+    "NOT_LIVE",
+    "RETIRED",
+    "NOT_DRAFT",
+    "ASSET_TOO_LARGE",
+    "ASSET_TYPE",
+    "INVALID_PACKAGE",
+    "INVALID_REQUEST",
+    "ASSET_HASH_MISMATCH",
+    "GATE_FAILED",
+    "REDIRECT_INVALID",
+    "REVISION_CORRUPT",
+    "INTERNAL"
+   ],
+   "description": "error.code の全種類。HTTPの番号は x-http-status",
+   "x-http-status": {
+    "SOURCE_MISMATCH": 403,
+    "APPROVER_NOT_ALLOWED": 403,
+    "APPROVAL_UNVERIFIED": 403,
+    "ITEM_NOT_FOUND": 404,
+    "PUBLICATION_NOT_FOUND": 404,
+    "ASSET_NOT_FOUND": 404,
+    "CONFLICT": 409,
+    "OWNER_MISMATCH": 409,
+    "PATH_LOCKED": 409,
+    "REVISION_SUPERSEDED": 409,
+    "APPROVAL_REUSED": 409,
+    "APPROVAL_EXPIRED": 409,
+    "NOT_LIVE": 409,
+    "RETIRED": 409,
+    "NOT_DRAFT": 409,
+    "ASSET_TOO_LARGE": 413,
+    "ASSET_TYPE": 415,
+    "INVALID_PACKAGE": 422,
+    "INVALID_REQUEST": 422,
+    "ASSET_HASH_MISMATCH": 422,
+    "GATE_FAILED": 422,
+    "REDIRECT_INVALID": 422,
+    "REVISION_CORRUPT": 500,
+    "INTERNAL": 500,
+    "APPROVAL_SUPERSEDED": 409,
+    "REVIEW_CHANGED": 409,
+    "DRAFT_HELD": 409,
+    "PREVIEW_UNCONFIRMED": 409
+   }
+  },
+  "IssueCode": {
+   "type": "string",
+   "enum": [
+    "SCHEMA",
+    "SLUG_TAKEN",
+    "ASSET_MISSING",
+    "CLAIM_PENDING",
+    "CLAIM_NO_SOURCE",
+    "NO_CLAIMS",
+    "SOURCE_UNKNOWN",
+    "OWNER_CONFIRMATION_NEEDED",
+    "EXPERIENCE_UNCONFIRMED",
+    "EXPERIENCE_MISSING",
+    "PLACEHOLDER_LEFT",
+    "HTML_NOT_ALLOWED",
+    "HEADING_LEVEL",
+    "TERM_SYNTAX",
+    "TERM_IN_LINK",
+    "IMAGE_UNKNOWN",
+    "LINK_NOT_LIVE",
+    "AFFILIATE_LINK_IN_BODY",
+    "TERM_NOT_LIVE",
+    "SENSE_UNKNOWN",
+    "SENSE_REQUIRED",
+    "SENSE_IN_USE",
+    "TOO_MANY_TERMS",
+    "STEREOTYPE_PHRASE",
+    "OWNER_NOTE_EMPTY",
+    "THREAD_PAIR",
+    "THREAD_NOT_LIVE",
+    "CATEGORY_DUPLICATE",
+    "OFFER_NOT_ALLOWED",
+    "OFFER_NOT_LIVE",
+    "PRODUCT_NOT_LIVE",
+    "RELATED_NOT_LIVE",
+    "NO_COVER",
+    "TERM_NO_SOURCE",
+    "PLACE_INFO_MISSING",
+    "PARTNER_NOT_LIVE",
+    "CONTRACT_NOT_APPROVED",
+    "HOST_NOT_ALLOWED",
+    "CONTRACT_EVIDENCE_MISSING",
+    "PRODUCT_INCOMPLETE",
+    "NO_SUCCESSOR",
+    "REVIEW_MISSING",
+    "REVIEW_STALE",
+    "REVIEW_NOT_INDEPENDENT",
+    "REVIEW_INCOMPLETE",
+    "REVIEW_CRITICAL",
+    "REVIEW_UNRESOLVED",
+    "OWNER_ACCEPTANCE_NEEDED",
+    "REVIEW_NOTE",
+    "REVIEW_DROPPED",
+    "REVIEW_RESOLVED",
+    "FEATURE_NOT_READY",
+    "USED_BY_LIVE"
+   ],
+   "description": "issues[].code の全種類。出す条件は x-when、level は「警告」と書いたものが warning、ほかは error",
+   "x-when": {
+    "SCHEMA": "形式の違反。知らない項目、型、長さ、許容値。違反の数だけ返す",
+    "SLUG_TAKEN": "同じ種類で、公開中の別の項目が同じ slug を使っている。下書きどうしは重なってよく、先に公開したほうが使う",
+    "ASSET_MISSING": "images[].asset の画像を、まだ受け取っていない",
+    "CLAIM_PENDING": "verdict が pending の主張がある（removed の主張は、以下すべての検査から外す）",
+    "CLAIM_NO_SOURCE": "fact か quote の主張に sourceKeys がない",
+    "NO_CLAIMS": "記事に、removed でない主張が1つもない。レビューの記録が有効で、assertions が none（主張がないと確かめた）のときだけ出さない",
+    "SOURCE_UNKNOWN": "主張の sourceKeys、または本文の [^s1] に当たる sources がない",
+    "OWNER_CONFIRMATION_NEEDED": "警告。提出したときだけ出る予告。種類が experience、または確信が low の主張（種類は問わない）",
+    "EXPERIENCE_UNCONFIRMED": "上と同じ主張が、承認の confirmedClaims に入っていない。公開のときだけ出る",
+    "EXPERIENCE_MISSING": "field-notes の記事に、removed でない experience の主張が1つもない",
+    "PLACEHOLDER_LEFT": "本文と、読者に見えるすべての文字列（title、excerpt、short、gloss など。editorial、slug、URL は除く）に、[EDITOR、TODO、TBD、XXX、lorem ipsum（大文字小文字を問わない）が残っている。本文は1か所ごと、ほかは項目ごとに1件。本文のHTMLコメントもこれに当たる",
+    "HTML_NOT_ALLOWED": "本文にHTMLのタグがある。いくつあっても1件。<https://…> の形のリンクは数えない",
+    "HEADING_LEVEL": "本文に ## と ### 以外の見出しがある。1か所ごとに1件",
+    "TERM_SYNTAX": "本文: [[ が、[[slug]]、[[slug|表示]]、[[slug#意味]]、[[slug#意味|表示]] のどれの形にもなっていない（閉じ忘れ、逆斜線で打ち消した \\[[ も含む）。[^s1 の閉じ忘れも同じ。1か所ごとに1件。本文以外で読者に見える文字列（範囲は PLACEHOLDER_LEFT と同じ）: [[ か [^s1 の形がある。記法は本文でしか使えない。項目ごとに1件",
+    "TERM_IN_LINK": "リンクの文字の中に [[ ]] がある",
+    "IMAGE_UNKNOWN": "本文の画像が asset:<key> の形でない、または images にない。外部の画像も含む",
+    "LINK_NOT_LIVE": "警告。本文の / で始まるリンク先が、公開中のURLにも x-static-paths にもない。または # だけのリンク。サイトは文字だけを出し、公開されれば自動でリンクになる",
+    "AFFILIATE_LINK_IN_BODY": "本文のURL（www. で始まるものも）のホストが、contract が none でない公開中の partner の allowedHosts に入る。または x-affiliate-params に当たる印が付いている。提携リンクは offers だけに置く",
+    "TERM_NOT_LIVE": "本文の用語が公開されていない。記事と商品では公開を止め、用語の本文では警告だけ",
+    "SENSE_UNKNOWN": "[[slug#意味]] の意味が、その用語にない",
+    "SENSE_REQUIRED": "記事の本文で、senses を持つ用語を意味なしで書いた。用語と商品の本文では出さない",
+    "SENSE_IN_USE": "用語を公開するとき、公開中の記事が [[slug#意味]] で使っている意味がなくなっている",
+    "TOO_MANY_TERMS": "警告。本文の用語が、slug の種類で数えて13以上",
+    "STEREOTYPE_PHRASE": "警告。x-stereotypes の表現が本文にある。表現ごとに1件",
+    "OWNER_NOTE_EMPTY": "記事の editorial.ownerNote が空。形式が essay か field-notes、または removed でない experience の主張があるときは error。それ以外で layer が 3 か 4 のときは警告（AIの解釈を、サイトの意見として出していないかを確かめるため）。layer 1、2 では出さない",
+    "THREAD_PAIR": "thread と threadOrder の片方だけがある",
+    "THREAD_NOT_LIVE": "thread が公開されていない",
+    "CATEGORY_DUPLICATE": "secondaryCategories に主カテゴリが入っている",
+    "OFFER_NOT_ALLOWED": "提携リンクも商品も置けない記事に offers か product がある（essay は不可。layer 3〜4 は field-notes と objects だけ可）。offers と product で1件ずつ",
+    "OFFER_NOT_LIVE": "offers の1件が公開されていない。上と同時に出てよい。点検で切れているだけなら出さない（サイトが隠す）",
+    "PRODUCT_NOT_LIVE": "product が公開されていない",
+    "RELATED_NOT_LIVE": "警告。記事の related が公開されていない。用語の related は検査せず、サイトが出さない",
+    "NO_COVER": "警告。記事の images に cover がない",
+    "TERM_NO_SOURCE": "用語の sources が空",
+    "PLACE_INFO_MISSING": "termKind が place なのに place がない",
+    "PARTNER_NOT_LIVE": "offer の partner が公開されていない。または affiliate なのに partner がない",
+    "CONTRACT_NOT_APPROVED": "affiliate の offer で、partner の contract が approved でない",
+    "HOST_NOT_ALLOWED": "partner がある offer の URL のホストが、allowedHosts と同じでも、その下でもない。relationship: none でも見る",
+    "CONTRACT_EVIDENCE_MISSING": "contract が approved の partner に、contractEvidence か allowedHosts がない",
+    "PRODUCT_INCOMPLETE": "on-sale の product に、checkoutUrl、priceUsdCents、releasedAt のどれかがない。または provider が none",
+    "NO_SUCCESSOR": "警告。ended の product に successor がない",
+    "REVIEW_MISSING": "x-review の requiredKinds に入る種類で、独立したレビューの記録がない",
+    "REVIEW_STALE": "レビューの reviewHash が、いまの文章のものと違う（レビューの後に文章が変わった）。このときは、下の REVIEW_ の検査をしない",
+    "REVIEW_NOT_INDEPENDENT": "レビューした会社（provider）が、書いた側（writers）のどれかと同じ。または human。または、記事の aiUsage が none でないのに、writers が human だけ",
+    "REVIEW_INCOMPLETE": "checks のどれかが not-done。確かめていない観点ごとに1件",
+    "REVIEW_CRITICAL": "critical の指摘、または種類が invented-experience の指摘（重さは問わない）が残っている。accepted があっても消えない。指摘ごとに1件",
+    "REVIEW_UNRESOLVED": "major の指摘に accepted（残す理由）がない。または公開のとき、承認の acceptedFindings に入っていない。指摘ごとに1件",
+    "OWNER_ACCEPTANCE_NEEDED": "警告。提出したときだけ出る予告。accepted のある major の指摘",
+    "REVIEW_NOTE": "警告。minor の指摘",
+    "FEATURE_NOT_READY": "公開サイトに、この項目の個別ページを作る機能がまだない（product は guides、body のある term は words。サイトの build-manifest.json の features で判断）。一覧を読めないときも出す",
+    "USED_BY_LIVE": "警告。公開中の版と違う内容で、公開中の記事がこの項目（term、thread、offer、product）を使っている。公開すると、それらの記事の表示も変わる",
+    "REVIEW_DROPPED": "同じ項目への前のどれかのレビューにあった critical、major、invented-experience の指摘が、いまの記録から消えたか軽くなっていて、解消もされていない。原稿の文が変わっただけでは、解消と扱わない（言い換えかどうかは機械で分からないため）。解消とは次のどれか: resolved に、同じ quote と problem の答えがある／前に公開したとき、オーナーが残すと決めたか、resolved の答えを承認した。ただし fixed の付いた答えは、引用された箇所がまた文章にあれば数えない（文字参照を元の文字に戻し、見えない文字・出典の印・記号・空白・大文字小文字の違いを無視し、用語とリンクは表示する語で比べる）。指摘ごとに1件",
+    "REVIEW_RESOLVED": "警告。前の重い指摘を、resolved の答えで解消した扱いにした。オーナーが理由と根拠を読めるように、答えごとに1件"
+   },
+   "x-stereotypes": [
+    "\\bJapanese people (always|never|all)\\b",
+    "\\ball Japanese\\b",
+    "\\bunique to Japan\\b",
+    "\\bonly in Japan\\b",
+    "\\bmysterious (Japan|Orient|East)\\b",
+    "\\bancient wisdom\\b",
+    "\\bexotic\\b"
+   ],
+   "x-affiliate-params": [
+    "aid",
+    "affid",
+    "aff_id",
+    "affiliate",
+    "affiliate_id",
+    "partner_id",
+    "marker",
+    "shmarker",
+    "sub_id",
+    "subid"
+   ]
+  },
+  "WithdrawResult": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "withdrawn"
+   ],
+   "properties": {
+    "withdrawn": {
+     "const": true
+    }
+   }
+  },
+  "DraftList": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "drafts"
+   ],
+   "description": "ある提出元（GitHubならPR）が出した、公開していない下書きの一覧",
+   "properties": {
+    "drafts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "kind",
+       "externalId",
+       "locale",
+       "latestHash"
+      ],
+      "properties": {
+       "kind": {
+        "$ref": "#/$defs/Kind"
+       },
+       "externalId": {
+        "$ref": "#/$defs/ExternalId"
+       },
+       "locale": {
+        "$ref": "#/$defs/Locale"
+       },
+       "latestHash": {
+        "$ref": "#/$defs/Hash"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "x-static-paths": [
+  "/",
+  "/articles",
+  "/threads",
+  "/shelves",
+  "/field-notes",
+  "/objects",
+  "/words",
+  "/guides",
+  "/about",
+  "/contact",
+  "/disclosure",
+  "/privacy",
+  "/index/places",
+  "/index/everyday-life",
+  "/index/culture",
+  "/index/language",
+  "/index/food",
+  "/index/arts",
+  "/index/society"
+ ],
+ "x-review": {
+  "policy": "review-1",
+  "requiredKinds": [
+   "article",
+   "term",
+   "product"
+  ],
+  "ignored": {
+   "article": [
+    "slug",
+    "category",
+    "secondaryCategories",
+    "layer",
+    "secondaryLayer",
+    "perspective",
+    "thread",
+    "threadOrder",
+    "topics",
+    "places",
+    "period",
+    "offers",
+    "product",
+    "related",
+    "editorialPick",
+    "factCheckedAt",
+    "reviewDueAt"
+   ],
+   "term": [
+    "slug",
+    "related",
+    "factCheckedAt",
+    "reviewDueAt"
+   ],
+   "product": [
+    "slug",
+    "priceUsdCents",
+    "provider",
+    "checkoutUrl",
+    "status",
+    "successor",
+    "releasedAt",
+    "supportEmail",
+    "sampleUrl"
+   ]
+  },
+  "description": "reviewHash は、payload から ignored の項目を除いて、版のハッシュと同じ計算をした値。分類や提携リンクを付け替えただけなら、レビューをやり直さなくてよい。ここにない項目は、すべてレビューの対象"
+ }
+}

@@ -1,0 +1,332 @@
+{
+ "rule": "仕様C-6。bodyを読み取った結果",
+ "vectors": [
+  {
+   "name": "plain",
+   "body": "No terms here.",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": []
+   }
+  },
+  {
+   "name": "term-forms",
+   "body": "[[sando]] [[sando|the approach]] [[ma#timing]] [[ma#timing|a held silence]]",
+   "expect": {
+    "terms": [
+     {
+      "slug": "sando",
+      "sense": null,
+      "label": null,
+      "index": 0,
+      "inHeading": false
+     },
+     {
+      "slug": "sando",
+      "sense": null,
+      "label": "the approach",
+      "index": 10,
+      "inHeading": false
+     },
+     {
+      "slug": "ma",
+      "sense": "timing",
+      "label": null,
+      "index": 33,
+      "inHeading": false
+     },
+     {
+      "slug": "ma",
+      "sense": "timing",
+      "label": "a held silence",
+      "index": 47,
+      "inHeading": false
+     }
+    ],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": []
+   }
+  },
+  {
+   "name": "twice",
+   "body": "[[sando]] and again [[sando]]",
+   "expect": {
+    "terms": [
+     {
+      "slug": "sando",
+      "sense": null,
+      "label": null,
+      "index": 0,
+      "inHeading": false
+     },
+     {
+      "slug": "sando",
+      "sense": null,
+      "label": null,
+      "index": 20,
+      "inHeading": false
+     }
+    ],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": []
+   }
+  },
+  {
+   "name": "in-heading",
+   "body": "## About [[sando]]\n\nText",
+   "expect": {
+    "terms": [
+     {
+      "slug": "sando",
+      "sense": null,
+      "label": null,
+      "index": 9,
+      "inHeading": true
+     }
+    ],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": []
+   }
+  },
+  {
+   "name": "in-link",
+   "body": "[see [[sando]]](/words/sando) and [[torii]]",
+   "expect": {
+    "terms": [
+     {
+      "slug": "torii",
+      "sense": null,
+      "label": null,
+      "index": 34,
+      "inHeading": false
+     }
+    ],
+    "sources": [],
+    "images": [],
+    "links": [
+     "/words/sando"
+    ],
+    "urls": [],
+    "issues": [
+     {
+      "code": "TERM_IN_LINK",
+      "message": "リンクの文字の中には用語の記法を書けない: [[sando]]"
+     }
+    ]
+   }
+  },
+  {
+   "name": "in-code",
+   "body": "Use `[[sando]]` like this.\n\n```\n[[torii]] [^s9]\n```\n\n[[ma]]",
+   "expect": {
+    "terms": [
+     {
+      "slug": "ma",
+      "sense": null,
+      "label": null,
+      "index": 53,
+      "inHeading": false
+     }
+    ],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": []
+   }
+  },
+  {
+   "name": "bad-syntax",
+   "body": "[[Sando]] [[sando|]] [[]] [[a b]]",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": [
+     {
+      "code": "TERM_SYNTAX",
+      "message": "用語の書き方が正しくない: [[Sando]]"
+     },
+     {
+      "code": "TERM_SYNTAX",
+      "message": "用語の書き方が正しくない: [[sando|]]"
+     },
+     {
+      "code": "TERM_SYNTAX",
+      "message": "用語の書き方が正しくない: [[]]"
+     },
+     {
+      "code": "TERM_SYNTAX",
+      "message": "用語の書き方が正しくない: [[a b]]"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sources",
+   "body": "A.[^s1] B.[^s2] A again.[^s1]",
+   "expect": {
+    "terms": [],
+    "sources": [
+     "s1",
+     "s2",
+     "s1"
+    ],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": []
+   }
+  },
+  {
+   "name": "images",
+   "body": "![Alt](asset:fig1)\n\n![Out](https://example.com/a.png)",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [
+     "asset:fig1",
+     "https://example.com/a.png"
+    ],
+    "links": [],
+    "urls": [
+     "https://example.com/a.png"
+    ],
+    "issues": []
+   }
+  },
+  {
+   "name": "html",
+   "body": "A <b>bold</b> and <https://example.com> and 3 < 5",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [
+     "https://example.com"
+    ],
+    "issues": [
+     {
+      "code": "HTML_NOT_ALLOWED",
+      "message": "HTMLは書けない: <b>"
+     }
+    ]
+   }
+  },
+  {
+   "name": "comment",
+   "body": "Before <!-- note --> after",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": [
+     {
+      "code": "PLACEHOLDER_LEFT",
+      "message": "HTMLコメントが残っている"
+     }
+    ]
+   }
+  },
+  {
+   "name": "placeholder",
+   "body": "Here [EDITOR: add] and TODO.",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": [
+     {
+      "code": "PLACEHOLDER_LEFT",
+      "message": "仮の文が残っている: [EDITOR"
+     },
+     {
+      "code": "PLACEHOLDER_LEFT",
+      "message": "仮の文が残っている: TODO"
+     }
+    ]
+   }
+  },
+  {
+   "name": "headings",
+   "body": "# One\n\n## Two\n\n### Three\n\n#### Four",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": [
+     {
+      "code": "HEADING_LEVEL",
+      "message": "見出しは ## と ### だけ"
+     },
+     {
+      "code": "HEADING_LEVEL",
+      "message": "見出しは ## と ### だけ"
+     }
+    ]
+   }
+  },
+  {
+   "name": "left-open",
+   "body": "A [[sando and [^s1 here.\n\n\\[\\[sando\\]\\] but `[[ok` is code",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [],
+    "issues": [
+     {
+      "code": "TERM_SYNTAX",
+      "message": "記法が閉じていないか、打ち消されている: [[sando and [^s1 her（見本として見せるときは ` で囲む）"
+     },
+     {
+      "code": "TERM_SYNTAX",
+      "message": "記法が閉じていないか、打ち消されている: [^s1 here.（見本として見せるときは ` で囲む）"
+     },
+     {
+      "code": "TERM_SYNTAX",
+      "message": "記法が閉じていないか、打ち消されている: [[sando]] but       （見本として見せるときは ` で囲む）"
+     }
+    ]
+   }
+  },
+  {
+   "name": "bare-www",
+   "body": "See www.example.com/a?b=1 and https://www.example.com/x and me@www.example.com",
+   "expect": {
+    "terms": [],
+    "sources": [],
+    "images": [],
+    "links": [],
+    "urls": [
+     "http://www.example.com/a?b=1",
+     "https://www.example.com/x"
+    ],
+    "issues": []
+   }
+  }
+ ]
+}
