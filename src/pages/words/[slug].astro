@@ -1,0 +1,229 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleRow from '../../components/ArticleRow.astro';
+import Sources from '../../components/Sources.astro';
+import { draftMark, terms, viewOf, type Term } from '../../lib/content';
+import { termLabel } from '../../lib/markdown';
+import { formatDate } from '../../lib/site';
+
+export async function getStaticPaths() {
+  return [...terms.values()].filter((t) => t.url).map((term) => ({ params: { slug: term.slug }, props: { term } }));
+}
+
+const v = viewOf(Astro.props.term as Term),
+  t = v.terms.get(Astro.props.term.slug)!;
+const body = v.renderBody(t.body!, { sources: t.sources, notes: false });
+const used = v.articlesUsing(t.slug),
+  rel = t.related.map((s) => v.terms.get(s)).filter(Boolean) as Term[];
+const label = termLabel(t);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTerm',
+  name: label,
+  alternateName: [t.ja, t.kana, ...t.aliases],
+  description: t.short,
+  inDefinedTermSet: new URL('/words', Astro.site).toString(),
+};
+---
+
+<Base title={`${label} (${t.ja}): meaning and context`} description={t.short} schema={schema} draft={draftMark(t)}>
+  <article class="section word">
+    <header>
+      <p class="sm">
+        <a href="/words">Words</a>
+      </p>
+      <p lang="ja" class:list={['ja', 'k', { long: t.ja.length > 6 }]}>
+        {t.ja}
+      </p>
+      <h1>{t.loanword ? label : <i lang="ja-Latn">{t.romaji}</i>}</h1>
+      <p class="sm">
+        <span lang="ja" class="ja kn">
+          {t.kana}
+        </span>
+      </p>
+      <p class="gl">{t.gloss}</p>
+      {t.place && (
+        <p class="sm">
+          {[t.place.municipality, t.place.prefecture].filter(Boolean).join(', ')}
+          {t.place.officialUrl && (
+            <Fragment>
+              {' '}
+              ·{' '}
+              <a href={t.place.officialUrl} rel="noopener">
+                Official site
+              </a>
+            </Fragment>
+          )}
+        </p>
+      )}
+    </header>
+    <div class="col">
+      {t.senses.length > 0 && (
+        <dl class="senses">
+          {t.senses.map((s) => (
+            <div id={`sense-${s.key}`}>
+              <dt>{s.label}</dt>
+              <dd>{s.short}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div class="prose" set:html={body.html} />
+      {t.examples.length > 0 && (
+        <section>
+          <h2 class="sm">In use</h2>
+          <ul class="ex">
+            {t.examples.map((e) => (
+              <li>
+                <span lang="ja" class="ja">
+                  {e.ja}
+                </span>
+                <i lang="ja-Latn">{e.romaji}</i>
+                <span>{e.en}</span>
+                {e.situation && <span class="sm">{e.situation}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {rel.length > 0 && (
+        <section>
+          <h2 class="sm">Near this word</h2>
+          <ul class="rel">
+            {rel.map((r) => (
+              <li>
+                {r.url ? (
+                  <a href={r.url} data-e="term_view" data-t={r.slug}>
+                    {termLabel(r)}
+                  </a>
+                ) : (
+                  <span>{termLabel(r)}</span>
+                )}{' '}
+                <span class="muted">{r.gloss}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {used.length > 0 && (
+        <section>
+          <h2 class="sm">Where it appears</h2>
+          <div class="rows">
+            {used.slice(0, 6).map((a) => (
+              <ArticleRow article={a} />
+            ))}
+          </div>
+        </section>
+      )}
+      <Sources sources={t.sources} html={body.html} />
+      {t.updatedAt && (
+        <p class="sm" style="margin:0">
+          Last revised {formatDate(t.updatedAt)}
+        </p>
+      )}
+    </div>
+  </article>
+</Base>
+<style>
+  .word {
+    display: grid;
+    gap: 48px;
+    /* 用例や地名に、区切りのない長い英字が入っても、横にはみ出さない */
+    overflow-wrap: anywhere;
+  }
+  header {
+    min-width: 0;
+  }
+  .sm a {
+    border-bottom: 1px solid var(--line);
+  }
+  .k {
+    margin: 18px 0 0;
+    font-size: clamp(56px, 13vw, 128px);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .k.long {
+    font-size: clamp(28px, 6vw, 52px);
+    line-height: 1.4;
+  }
+  h1 {
+    margin: 6px 0 0;
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .kn {
+    font-size: 15px;
+    letter-spacing: 0.1em;
+  }
+  .gl {
+    margin: 14px 0 6px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--usu);
+  }
+  .col {
+    display: grid;
+    gap: 48px;
+    max-width: var(--read);
+    min-width: 0;
+  }
+  h2.sm {
+    margin: 0 0 8px;
+    font-weight: 400;
+  }
+  .senses {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  .senses div {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 84px;
+  }
+  .senses dt {
+    font-style: italic;
+    font-size: 20px;
+  }
+  .senses dd {
+    margin: 2px 0 0;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  .ex,
+  .rel {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .ex li {
+    display: grid;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.5;
+  }
+  .ex .ja {
+    font-size: 20px;
+  }
+  .rel li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rel a {
+    border-bottom: 1px solid var(--ink);
+  }
+  @media (min-width: 960px) {
+    .word {
+      grid-template-columns: 5fr 7fr;
+      gap: 6vw;
+      align-items: start;
+    }
+    header {
+      position: sticky;
+      top: 110px;
+    }
+  }
+</style>
