@@ -1,0 +1,71 @@
+---
+import type { Source } from '../lib/content';
+interface Props {
+  sources: Source[];
+  html?: string;
+}
+const { sources, html = '' } = Astro.props;
+---
+
+{sources.length > 0 && (
+  <section class="sources" aria-labelledby="src-h">
+    <h2 id="src-h" class="sm">
+      Sources
+    </h2>
+    <ol>
+      {sources.map((s) => (
+        <li id={`src-${s.key}`}>
+          {s.author && <span>{s.author}. </span>}
+          {s.url ? (
+            <a href={s.url} rel="noopener">
+              {s.title}
+            </a>
+          ) : (
+            <span>{s.title}</span>
+          )}
+          {s.publisher && <span>. {s.publisher}</span>}
+          {s.locator && <span class="muted">. {s.locator}</span>}
+          {s.accessedAt && <span class="muted">. Accessed {s.accessedAt}</span>}
+          {html.includes(`id="ref-${s.key}"`) && (
+            <a class="back" href={`#ref-${s.key}`} aria-label={`Back to the text for source ${s.key.slice(1)}`}>
+              ↑
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+)}
+<style>
+  .sources {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  h2 {
+    margin: 0 0 8px;
+    font-weight: 400;
+  }
+  ol {
+    margin: 0;
+    padding-left: 1.4em;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  li {
+    padding: 3px 0;
+    scroll-margin-top: 84px;
+    overflow-wrap: anywhere;
+  }
+  li:target {
+    background: var(--ph);
+  }
+  a {
+    border-bottom: 1px solid var(--line);
+  }
+  .back {
+    border: 0;
+    padding: 0 8px;
+    color: var(--usu);
+  }
+</style>
