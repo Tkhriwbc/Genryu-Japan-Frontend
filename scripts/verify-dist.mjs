@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { loadPublishedManifest } from './manifest.mjs';
 const bad = [],
   dist = 'dist',
   walk = (d) =>
@@ -66,16 +67,16 @@ if (css > 40 * 1024) bad.push(`CSS_TOO_LARGE ${Math.round(css / 1024)}KB`);
 const env = process.env,
   from =
     env.PREVIOUS_MANIFEST ||
-    (env.SITE_URL && !env.CONTENT_FIXTURE ? `${env.SITE_URL}/build-manifest.json?t=${Date.now()}` : '');
+    (env.SITE_URL && !env.CONTENT_FIXTURE
+      ? `${env.SITE_URL.replace(/\/$/, '')}/build-manifest.json?t=${Date.now()}`
+      : '');
 if (m.view === 'published' && env.FIRST_DEPLOY !== 'true' && from) {
-  const now = /^https?:/.test(from)
-    ? await fetch(from, { signal: AbortSignal.timeout(20_000) })
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null)
-    : JSON.parse(fs.readFileSync(from, 'utf8'));
-  if (now?.view === 'published' && Date.parse(now.snapshotAt) > Date.parse(m.snapshotAt))
+  const loaded = await loadPublishedManifest(from);
+  if (!loaded.ok) bad.push(`MANIFEST_UNREACHABLE 公開中の版の一覧を再取得・検証できない（${loaded.reason}）`);
+  else if (Number.isNaN(Date.parse(m.snapshotAt))) bad.push(`MANIFEST_INVALID このビルドの snapshotAt が不正（${m.snapshotAt}）`);
+  else if (Date.parse(loaded.manifest.snapshotAt) > Date.parse(m.snapshotAt))
     bad.push(
-      `STALE_BUILD 公開中のサイト（${now.snapshotAt}）のほうが、このビルド（${m.snapshotAt}）より新しい。何もしなくてよい`,
+      `STALE_BUILD 公開中のサイト（${loaded.manifest.snapshotAt}）のほうが、このビルド（${m.snapshotAt}）より新しい。何もしなくてよい`,
     );
 }
 console.log(`[verify-dist] ${html.length}ページ CSS ${(css / 1024).toFixed(1)}KB(gzip)`);

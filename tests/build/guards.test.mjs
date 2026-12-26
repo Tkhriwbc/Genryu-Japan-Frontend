@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -384,4 +385,53 @@ test('BLD-34 前の版の一覧が契約に合わない・公開済み記事の�
     '{broken-json',
   ])
     stop({ ...lost, PREVIOUS_MANIFEST: write(bad) }, /MANIFEST_UNREACHABLE/);
+});
+test('BLD-35 ビルド末尾の前の版の一覧の再取得に失敗・形が違うときは止める', async () => {
+  const b = build('snapshot.min');
+  assert.equal(b.code, 0, b.out);
+  const m = JSON.parse(fs.readFileSync('dist/build-manifest.json', 'utf8'));
+  let res = { status: 503, body: 'unavailable' };
+  const srv = http.createServer((_, r) => {
+    r.writeHead(res.status, { 'content-type': 'application/json' });
+    r.end(res.body);
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${srv.address().port}/build-manifest.json`;
+  const verify = () =>
+    new Promise((resolve) => {
+      const p = spawn('node', ['scripts/verify-dist.mjs'], {
+        env: { PATH: process.env.PATH, HOME: process.env.HOME, RETRY_MS: '10', PREVIOUS_MANIFEST: url },
+      });
+      let out = '';
+      p.stdout.on('data', (c) => (out += c));
+      p.stderr.on('data', (c) => (out += c));
+      p.on('close', (code) => resolve({ code, out }));
+    });
+  try {
+    for (const bad of [
+      { status: 503, body: 'unavailable' },
+      { status: 200, body: '{not-json' },
+      { status: 200, body: JSON.stringify({ ...m, paths: [] }) },
+      { status: 200, body: JSON.stringify({ view: 'published', snapshotAt: m.snapshotAt }) },
+    ]) {
+      res = bad;
+      const r = await verify();
+      assert.notEqual(r.code, 0, r.out);
+      assert.match(r.out, /MANIFEST_UNREACHABLE/);
+    }
+    res = {
+      status: 200,
+      body: JSON.stringify({ ...m, snapshotAt: new Date(Date.parse(m.snapshotAt) - 1000).toISOString() }),
+    };
+    assert.equal((await verify()).code, 0);
+    res = {
+      status: 200,
+      body: JSON.stringify({ ...m, snapshotAt: new Date(Date.parse(m.snapshotAt) + 1000).toISOString() }),
+    };
+    const stale = await verify();
+    assert.notEqual(stale.code, 0);
+    assert.match(stale.out, /STALE_BUILD/);
+  } finally {
+    srv.close();
+  }
 });
