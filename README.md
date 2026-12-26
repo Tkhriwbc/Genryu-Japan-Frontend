@@ -14,8 +14,8 @@ Astroで静的なサイトを作り、Cloudflare Pagesで配信する。内容�
 
 ```bash
 npm ci
-npm run build:fixture   # 試験用の見本で作る。CMSにはつながない
-npm test                # 型、単体、ビルド、画面
+STAGE=m1 npm run build:fixture   # 試験用の見本で作る（M1: 記事まで）。CMSにはつながない
+STAGE=m1 npm test                # 型、単体、ビルド、画面（全段階では STAGE=full または省略）
 ```
 
 本番のビルドに要る環境変数の名前は `scripts/pull-content.mjs` の先頭にある。値はCloudflare Pagesの設定にだけ置く。

@@ -435,3 +435,7 @@ test('BLD-35 ビルド末尾の前の版の一覧の再取得に失敗・形が�
     srv.close();
   }
 });
+test('BLD-36 READMEのM1試験の実行例にSTAGE=m1がある', () => {
+  const readme = fs.readFileSync('README.md', 'utf8');
+  assert.match(readme, /STAGE=m1\s+npm test/);
+});
